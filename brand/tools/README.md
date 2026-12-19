@@ -44,10 +44,10 @@ A face is data: `height`, `baseline` (rows above it), `cap`, `xHeight`, `trackin
 |---|---|
 | `tile(32 \| 16)` | The app icon's rows |
 | `lockupMonitor()` | The 20 × 22 monitor's rows |
-| `computer('sun' \| 'led')` | The 32 × 32 desktop icon's rows |
-| `monitorPixels(w, h, { screenH, led, slot, foot, inset })` | The flat monitor at another pixel size. Returns a `Grid` |
+| `computer('sun' \| 'accent')` | The 32 × 32 desktop icon's rows |
+| `monitorPixels(w, h, { screenH, accent, slot, foot, inset })` | The flat monitor at another pixel size. Returns a `Grid` |
 | `MARK_MAP`, `drawMark(rows, x, y, px)` | The colors for the rows above, and a shortcut to draw them |
-| `frame(x, y, W, H, { line, inset, screenH, foot, led, slot, colors })` | The monitor at any size and proportion, from rectangles. Returns `{ svg, screen, chin }`, so you can draw on the screen |
+| `frame(x, y, W, H, { line, inset, screenH, foot, accent, slot, colors })` | The monitor at any size and proportion, from rectangles. Returns `{ svg, screen, chin }`, so you can draw on the screen |
 | `screenSun(screen, px, r, cx, gaps)` | The sunrise on a `frame()`'s screen |
 
 ## sun.mjs

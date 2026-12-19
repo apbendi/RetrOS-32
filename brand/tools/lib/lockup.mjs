@@ -14,7 +14,7 @@ import { sunRows, sunGaps, SUN_MAP } from './sun.mjs';
 export const NAME_ON = { blue: P.cream, paper: P.ink, ink: P.cream, cream: P.ink };
 
 // The monitor the lockups use: 20 x 22, the app icon's.
-export const lockupMonitor = () => monitorPixels(20, 22, { screenH: 10, led: [4, 2], slot: 6, foot: 4 }).rows();
+export const lockupMonitor = () => monitorPixels(20, 22, { screenH: 10, accent: [4, 2], slot: 6, foot: 4 }).rows();
 
 /*
  * The wordmark alone: the name in OgOs Display. opts: text ('OgOs'), u
@@ -73,14 +73,14 @@ export function sunriseScreen(o = {}) {
 
 /*
  * The widescreen: the monitor stretched wide, so the name fits
- * on the screen in OgOs Display, with the LED at the screen's bottom left.
+ * on the screen in OgOs Display, with the accent at the screen's bottom left.
  * For wide spaces: banners, headers. opts: text, u (8).
  */
 export function widescreen(o = {}) {
   const u = o.u || 8, text = o.text || 'OgOs';
   const rows = textRows(text, 'display'), b = bbox(rows);
   const sw = Math.max(50, b.w + 12), W = sw + 6, H = 27;
-  const m = frame(0, 0, W * u, H * u, { line: u, inset: 3 * u, screenH: 19 * u, foot: 2 * u, led: [4 * u, 2 * u] });
+  const m = frame(0, 0, W * u, H * u, { line: u, inset: 3 * u, screenH: 19 * u, foot: 2 * u, accent: [4 * u, 2 * u] });
   const x = m.screen.x + (Math.floor((sw - b.w) / 2) - b.x0) * u;
   const y = m.screen.y + 4 * u;
   return { svg: m.svg + bitmap(rows, { '#': P.cream }, { x, y, px: u }), w: W * u, h: H * u };
@@ -89,7 +89,7 @@ export function widescreen(o = {}) {
 /*
  * The desktop icon: the 32 x 32 computer with the sunrise, and
  * the name under it in RetrOS System, as a desktop labels an icon, with no
- * selection box. opts: text, u (4), screen ('sun' | 'led'), ground.
+ * selection box. opts: text, u (4), screen ('sun' | 'accent'), ground.
  */
 export function desktopIcon(o = {}) {
   const u = o.u || 4, text = o.text || 'OgOs';

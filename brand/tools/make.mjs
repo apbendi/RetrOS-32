@@ -35,7 +35,7 @@ const color = (name, fallback) => {
 
 function make() {
   if (kind === 'badge') {
-    const o = { name: opts.name, line: opts.line === true ? '' : opts.line, above: !!opts.above, screen: opts.sun ? 'sun' : 'led' };
+    const o = { name: opts.name, line: opts.line === true ? '' : opts.line, above: !!opts.above, screen: opts.sun ? 'sun' : 'accent' };
     const map = { ...B.MARK_MAP, e: B.RAMPS.cream[4], n: P.ink, m: P.red };
     return { svg: B.svgDoc(88, 31, B.bitmap(B.badgeRows(o), map), { crisp: true, title: `${o.name || 'OgOs'} badge` }), pixel: true };
   }

@@ -96,7 +96,7 @@ export function anatomyFigure() {
     [[19.5, 1], 'Outline', 'Ink, one pixel all round.'],
     [[17.5, 4.5], 'Case', 'Case Cream.'],
     [[12, 8], 'Screen', 'Dark, and never spells the name.'],
-    [[4, 12], 'LED', 'Sunrise Orange, at the screen\'s bottom left.'],
+    [[4, 12], 'Accent', 'Sunrise Orange, at the screen\'s bottom left.'],
     [[15, 15.5], 'Slot', 'An ink line on the chin, at the right.'],
     [[10, 19], 'Foot', 'Steel, its top row Dark Steel.'],
   ];
@@ -117,7 +117,7 @@ export function dontsFigure() {
   const mon = B.lockupMonitor();
   const panel = (ok, caption, art, ground = P.blue) => panels.push({ ok, caption, art, ground });
 
-  panel(true, ['The lockup on blue,', 'the LED bottom left.'], (x, y) => {
+  panel(true, ['The lockup on blue,', 'the accent bottom left.'], (x, y) => {
     const l = B.lockupH({ u: 2 });
     return B.group(l.svg, `transform="translate(${x + (cw - l.w) / 2} ${y + (ch - l.h) / 2}) "`);
   });

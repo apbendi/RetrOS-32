@@ -74,10 +74,10 @@ export const CATALOG = [
     svg: () => pix(B.computer('sun'), B.MARK_MAP, 'OgOs computer with the sunrise'), png: ICON_SIZES,
   },
   {
-    id: 'computer-led', section: 'mark', path: 'assets/mark/computer-led',
-    title: 'Desktop icon, LED',
-    use: 'The same icon with the base mark\'s LED: when the sun would be too much.',
-    svg: () => pix(B.computer('led'), B.MARK_MAP, 'OgOs computer'), png: ICON_SIZES,
+    id: 'computer-accent', section: 'mark', path: 'assets/mark/computer-accent',
+    title: 'Desktop icon, accent',
+    use: 'The same icon with the base mark\'s accent: when the sun would be too much.',
+    svg: () => pix(B.computer('accent'), B.MARK_MAP, 'OgOs computer'), png: ICON_SIZES,
   },
 
   /* ------------------------------------------------------ the wordmark */

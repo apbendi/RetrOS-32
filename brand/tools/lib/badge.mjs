@@ -21,7 +21,7 @@ const MAP = { ...MARK_MAP, e: RAMPS.cream[4], n: P.ink, m: P.red };
  *   name: the big line ('OgOs'), in OgOs Label
  *   line: the small print ('32-BIT OS'), in OgOs Micro; '' for none
  *   above: the small print above the name instead of below
- *   screen: 'led' (the base mark) or 'sun'
+ *   screen: 'accent' (the base mark) or 'sun'
  * Text that doesn't fit the panel (51 pixels) throws: shorten it.
  */
 export function badgeRows(o = {}) {
@@ -30,8 +30,8 @@ export function badgeRows(o = {}) {
   g.fill(0, 0, 87, 30, 'k');
   // The well: Desktop Blue, beveled.
   g.fill(1, 1, 29, 29, 'b').fill(1, 1, 29, 1, 'L').fill(1, 1, 1, 29, 'L').fill(1, 29, 29, 29, 'D').fill(29, 1, 29, 29, 'D');
-  const mon = monitorPixels(19, 21, { screenH: 10, led: [4, 2], slot: 6, foot: 3 });
-  // The sunrise in place of the LED: the screen is 13 x 10 at (3, 3).
+  const mon = monitorPixels(19, 21, { screenH: 10, accent: [4, 2], slot: 6, foot: 3 });
+  // The sunrise in place of the accent: the screen is 13 x 10 at (3, 3).
   if (o.screen === 'sun') mon.rect(3, 3, 13, 10, 's').stamp(sunRows(13, 10, 6.5, [1, 3], 2.5), 3, 3);
   g.stamp(mon.rows(), 6, 5);
   // The stripes.

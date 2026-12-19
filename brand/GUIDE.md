@@ -10,11 +10,11 @@ It's written for anyone making something for OgOs, people and agents alike. [REA
 
 OgOs is a 32-bit hobby operating system for x86. Its identity is **the computer it runs on**: a cream monitor, sitting on the blue of a 90s desktop, with **the light coming up in the bottom-left corner**.
 
-That light starts as the monitor's power LED. Given room, it grows into a striped sun rising from the corner, so a computer coming on reads as a sunrise. The identity is warm, made by hand, and a little nostalgic. It's never a parody of an old OS, and never a copy of one.
+That light starts as the accent, a small block of orange in the screen's corner. Given room, it grows into a striped sun rising from the corner, so a computer coming on reads as a sunrise. The identity is warm, made by hand, and a little nostalgic. It's never a parody of an old OS, and never a copy of one.
 
 ## What it draws on
 
-- **The RetrOS logo:** a cream monitor with a dark screen and a bright LED. The mark shares its frame, but puts the light at the bottom left and leaves the screen empty.
+- **The RetrOS logo:** a cream monitor with a dark screen and a bright accent on it. The mark shares its frame, but puts the accent at the bottom left and leaves the rest of the screen empty.
 - **90s desktops:** the blue a fresh desktop shows; 32 × 32 beveled icons; BeOS's bright isometric pixel icons.
 - **Mission patches:** embroidered, flat colored, set in wide geometric capitals.
 - **The early web:** 88 × 31 buttons, linked from page footers.
@@ -43,8 +43,8 @@ The mark is the monitor, front on, drawn as pixel art.
 
 ![The mark's anatomy](assets/reference/anatomy.svg)
 
-- **The LED is always at the bottom left of the screen,** the corner the sun rises from.
-- **The screen is dark and empty.** It never spells the name, or part of it. The only things that appear on it are the LED, the sunrise, and in themes a scene (a sky, a planet).
+- **The accent is always at the bottom left of the screen,** the corner the sun rises from. It's part of the screen, a small block of Sunrise Orange in its corner, not a light on the case.
+- **The screen is dark and empty.** It never spells the name, or part of it. The only things that appear on it are the accent, the sunrise, and in themes a scene (a sky, a planet).
 - **It's drawn, not scaled down:** each size has a pixel master, made for that size.
 
 | Master | Size | Use |
@@ -52,7 +52,7 @@ The mark is the monitor, front on, drawn as pixel art.
 | `tile(32)`, [app-icon](assets/mark/app-icon.svg) | 32 × 32 | The app icon: the monitor on a beveled blue tile with an ink edge. Scale it by whole numbers: 64, 128 ... 1024. |
 | `tile(16)`, [app-icon-small](assets/mark/app-icon-small.svg) | 16 × 16 | Favicons and 16-pixel spots. No edge or bevels, so the monitor stays big. |
 | `lockupMonitor()`, [monitor](assets/mark/monitor.svg) | 20 × 22 | The monitor alone, for lockups and layouts. |
-| `computer()`, [computer-sun](assets/mark/computer-sun.svg), [computer-led](assets/mark/computer-led.svg) | 32 × 32 | The desktop icon: beveled plastic, pixel shading, and the sunrise or the LED on the screen. |
+| `computer()`, [computer-sun](assets/mark/computer-sun.svg), [computer-accent](assets/mark/computer-accent.svg) | 32 × 32 | The desktop icon: beveled plastic, pixel shading, and the sunrise or the accent on the screen. |
 | The badge's monitor | 19 × 21 | Inside the 88 × 31 badge. |
 
 ### The wordmark
@@ -98,16 +98,16 @@ The mark and the name together. Each lockup sits on one pixel grid: the monitor,
 | Ink | `#0F1B2D` | Outlines; text on light grounds. |
 | Case Cream | `#EFEADB` | The machine; text on blue. |
 | Paper | `#F4F1E8` | The light ground. |
-| Sunrise Orange | `#FF6B2C` | The LED; the sun's upper bands. |
+| Sunrise Orange | `#FF6B2C` | The accent; the sun's upper bands. |
 | Signal Red | `#E0452B` | The sun's lower bands; small print on cream. |
 | Screen | `#12243A` | A screen that's off. |
 
-**Support colors:** Deep Blue and Light Blue (bevels and shadows on blue), Sky (secondary text on blue, a stripe), Steel and Dark Steel (the foot, quiet captions), White, Peach (the LED's glint), Space (a patch's sky) and Charcoal (a ground to show objects like patches on). **Shading ramps** extend these for bevels and isometric faces in pixel art, and nothing else.
+**Support colors:** Deep Blue and Light Blue (bevels and shadows on blue), Sky (secondary text on blue, a stripe), Steel and Dark Steel (the foot, quiet captions), White, Peach (a glint on the accent), Space (a patch's sky) and Charcoal (a ground to show objects like patches on). **Shading ramps** extend these for bevels and isometric faces in pixel art, and nothing else.
 
 **Proportions:**
 - Desktop Blue (or Paper, on light pieces) covers most of the area.
 - Cream and ink carry the machine and the type.
-- Orange and red are the light. They cover a small share of a piece, they sit where the light is (the LED, the sun, a planet at the lower left, a badge's stripes), and they're never a ground.
+- Orange and red are the light. They cover a small share of a piece, they sit where the light is (the accent, the sun, a planet at the lower left, a badge's stripes), and they're never a ground.
 
 **Contrast, for text:**
 
@@ -155,7 +155,7 @@ Most of OgOs is pixel art, and pixel art only looks right on its grid.
 
 ## The sun
 
-The LED, given room, becomes the sun. It's the identity's one big gesture.
+The accent, given room, becomes the sun. It's the identity's one big gesture.
 
 ![The sun](assets/sun/sun-dome@8x.png)
 
@@ -192,7 +192,7 @@ The monitor, and the whole desk set, in the round: 2:1 pixel isometric like a 90
   - `isoScene()` and `box()` for drawing new objects in the same style.
 - **Grounds:** Desktop Blue or Paper, with a flat floor shadow in Deep Blue (on blue) or the cream ramp (on paper). No platforms or tiles under objects.
 - **Type:** the pixel faces. On blue, the name is cream with its ink shadow.
-- **The light:** the sunrise on the screen, the power LED at the case's bottom left.
+- **The light:** the sunrise or the accent on the screen. The desk set's computer case also has a power light at its bottom left.
 - **Example:** [`examples/iso-hero.mjs`](examples/iso-hero.mjs).
 
 ### Major: Mission Patch
@@ -240,7 +240,7 @@ The themes above are examples of what the identity can do, not a list of what it
 
 1. **The monitor,** or a shape that's clearly a homage to it, as the monitor patch is.
 2. **The palette,** with Desktop Blue present, or a reason it isn't (patches are shown on Charcoal).
-3. **The light at the bottom left:** the LED, the sun, or a planet.
+3. **The light at the bottom left:** the accent, the sun, or a planet.
 4. **The kit's type:** the pixel faces, or Jost capitals for anything patch-like.
 
 Everything else can move: the material (pixels, thread, enamel, print), the projection (front, tilted, isometric), the context (a badge, a patch, a desktop, a boot screen, a box), the scale and the density.

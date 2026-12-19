@@ -84,22 +84,22 @@
       ]
     },
     {
-      "id": "computer-led",
+      "id": "computer-accent",
       "section": "mark",
-      "title": "Desktop icon, LED",
-      "use": "The same icon with the base mark's LED: when the sun would be too much.",
-      "svg": "assets/mark/computer-led.svg",
+      "title": "Desktop icon, accent",
+      "use": "The same icon with the base mark's accent: when the sun would be too much.",
+      "svg": "assets/mark/computer-accent.svg",
       "size": [
         32,
         32
       ],
       "png": [
-        "assets/mark/computer-led-32.png",
-        "assets/mark/computer-led-64.png",
-        "assets/mark/computer-led-128.png",
-        "assets/mark/computer-led-256.png",
-        "assets/mark/computer-led-512.png",
-        "assets/mark/computer-led-1024.png"
+        "assets/mark/computer-accent-32.png",
+        "assets/mark/computer-accent-64.png",
+        "assets/mark/computer-accent-128.png",
+        "assets/mark/computer-accent-256.png",
+        "assets/mark/computer-accent-512.png",
+        "assets/mark/computer-accent-1024.png"
       ]
     },
     {

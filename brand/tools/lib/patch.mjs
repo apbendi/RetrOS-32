@@ -77,7 +77,7 @@ export function roundPatch(o = {}) {
   const size = Math.min(27, (Math.PI * mid * 0.62) / jostWidth(name, { size: 1, tracking: track }));
   const rt = mid - jostCap(size) / 2, rb = mid + jostCap(12, 500) / 2;
   const mw = 84, mh = 92, mx = cx - mw / 2, my = cy - mh / 2 - 12;
-  const m = frame(mx, my, mw, mh, { line: 3, inset: 11, screenH: 46, foot: 9, led: [12, 6], colors: { screen: RAMPS.night[2] } });
+  const m = frame(mx, my, mw, mh, { line: 3, inset: 11, screenH: 46, foot: 9, accent: [12, 6], colors: { screen: RAMPS.night[2] } });
   const lcx = cx + 30, lcy = cy + 240, lr = 196;
   const [cc, gr, sd] = [uid('rc'), uid('rg'), uid('rd')];
   const stars = [[-46, -58, 1.3], [52, -52, 1], [-66, -10, 1], [64, -6, 1.2], [20, -70, 0.9], [-24, -72, 1.1]];
@@ -108,7 +108,7 @@ export function roundPatch(o = {}) {
  * The patch as an icon, 64 x 64: the round patch without its lettering.
  */
 export function roundPatchIcon() {
-  const m = frame(21, 18, 22, 24, { line: 0, inset: 3, screenH: 12, foot: 3, led: [4, 2], colors: { screen: RAMPS.night[2] } });
+  const m = frame(21, 18, 22, 24, { line: 0, inset: 3, screenH: 12, foot: 3, accent: [4, 2], colors: { screen: RAMPS.night[2] } });
   const c = uid('ri');
   const svg =
     `<defs><clipPath id="${c}"><circle cx="32" cy="32" r="20"/></clipPath></defs>` +

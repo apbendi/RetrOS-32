@@ -48,7 +48,7 @@ export function racing(o = {}) {
   const tail = Array.from({ length: trail }, (_, k) => h * (0.4 + 0.3 * (k + 1)) + h).reduce((a, b) => a + b, 0);
   const lean = Math.tan((-LEAN * Math.PI) / 180) * (mh / 2); // how far the top leans right
   const x0 = tail + 24, mx = x0 + 96, my = 24;
-  const m = frame(mx, my, mw, mh, { line: 5, inset: 13, screenH: 58, foot: 13, led: [16, 8] });
+  const m = frame(mx, my, mw, mh, { line: 5, inset: 13, screenH: 58, foot: 13, accent: [16, 8] });
   const mark = leanAbout(stripes({ x0, x1: mx + 10, y: my + 16, h, gap }) + m.svg, my + mh / 2);
   const t = pixelText(text, { face: 'display', px, x: mx + mw + lean + 12, y: 0 });
   const ty = Math.round(my + mh / 2 - (t.face.cap * px) / 2);
@@ -59,7 +59,7 @@ export function racing(o = {}) {
 
 // The racing icon, 64 x 64.
 export function racingIcon() {
-  const m = frame(20, 12, 36, 40, { line: 2.5, inset: 6, screenH: 18, foot: 5, led: [7, 4] });
+  const m = frame(20, 12, 36, 40, { line: 2.5, inset: 6, screenH: 18, foot: 5, accent: [7, 4] });
   let s = '';
   STRIPE_COLORS.forEach((c, n) => (s += rect(2 + n * 3, 18 + n * 6, 22 - n * 3, 4, c)));
   return { svg: leanAbout(s + m.svg, 32), w: 64, h: 64 };

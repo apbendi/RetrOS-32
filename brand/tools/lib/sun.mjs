@@ -1,5 +1,5 @@
 /*
- * The sun: the LED grown into a striped sun rising in the bottom-left
+ * The sun: the accent grown into a striped sun rising in the bottom-left
  * corner. Orange above, red below, cut by blank bands that get closer
  * together toward the horizon. GUIDE.md, "The sun".
  */

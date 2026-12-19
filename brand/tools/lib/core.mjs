@@ -18,17 +18,17 @@ export const PALETTE = {
   ink: '#0F1B2D', // outlines, and text on light grounds
   cream: '#EFEADB', // the machine's case, and text on blue
   paper: '#F4F1E8', // the light ground
-  orange: '#FF6B2C', // Sunrise Orange: the LED, the sun's upper bands
+  orange: '#FF6B2C', // Sunrise Orange: the accent, the sun's upper bands
   red: '#E0452B', // Signal Red: the sun's lower bands, selections
   screen: '#12243A', // a screen that's off
   // Support.
   blueDeep: '#163F6B', // shadows and bevels on blue, the planet's limb
   blueLight: '#4F8FD0', // highlights and bevels on blue
-  sky: '#8EC3EE', // a cool accent: a stripe, a patch's small print
+  sky: '#8EC3EE', // a cool touch: a stripe, a patch's small print
   steel: '#9DB0C6', // the monitor's foot, quiet labels
   steelDark: '#7A8FA8',
   white: '#FFFDF6', // highlights on cream
-  peach: '#FFB08A', // the LED's glint
+  peach: '#FFB08A', // a glint on the accent
   space: '#0C1C31', // the sky on a mission patch
   charcoal: '#2A303C', // a neutral to show objects on, like patches
 };

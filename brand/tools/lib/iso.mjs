@@ -89,11 +89,12 @@ export const isoMap = (ground = P.blue) => ({ ...ISO_MAP, h: ground === P.blue ?
 const HOUSING = { top: 'F', front: 'E', side: 'Q' };
 
 /*
- * The monitor in the round: a cream slab with the screen, the LED at its
- * bottom left and a steel foot, and the tube's housing behind. (x, y) is
- * the slab's left front corner on the floor, z its base height.
+ * The monitor in the round: a cream slab with the screen, the accent at
+ * the screen's bottom left and a steel foot, and the tube's housing
+ * behind. (x, y) is the slab's left front corner on the floor, z its base
+ * height.
  *   w, h, d: the slab; bd: the housing's depth
- *   sun: the sunrise on the screen instead of the LED
+ *   sun: the sunrise on the screen instead of the accent
  *   slot: a slot on the chin
  */
 export function isoMonitor(x, y, z, o = {}) {
@@ -137,7 +138,7 @@ export function isoMonitorRows(o = {}) {
  * The desk set: a desktop case with a floppy slot and the power light at
  * its bottom left, the monitor on it with the sunrise, and a keyboard in
  * front, as pixel rows cropped to the drawing. opts: shadow, screen ('sun'
- * | 'led').
+ * | 'accent').
  */
 export function deskSetRows(o = {}) {
   // Rows of keys, with darker grooves between them.

@@ -1,6 +1,6 @@
 /*
  * The mark: the RetrOS monitor, front on. A dark outline, a cream case, a
- * dark screen with the orange LED in its bottom-left corner, a slot on the
+ * dark screen with the orange accent in its bottom-left corner, a slot on the
  * chin, and a steel foot. GUIDE.md, "The mark", has its anatomy.
  *
  * It comes as pixel masters drawn at fixed sizes (tile16, tile32,
@@ -22,20 +22,20 @@ export const MARK_MAP = {
 /*
  * The flat monitor as pixel art: w by h pixels with a one-pixel outline.
  *   screenH: the screen's height; the screen starts 3 pixels in
- *   led: [w, h] of the LED at the screen's bottom left
+ *   accent: [w, h] of the accent at the screen's bottom left
  *   slot: the slot's width on the chin (0 for none)
  *   foot: the foot's height, its top row darker
  *   inset: the case's width around the screen (default 2)
  */
 export function monitorPixels(w, h, o = {}) {
   const inset = o.inset ?? 2, foot = o.foot ?? 4, screenH = o.screenH ?? Math.round(h * 0.45);
-  const [lw, lh] = o.led || [4, 2];
+  const [aw, ah] = o.accent || [4, 2];
   const g = new Grid(w, h);
   g.fill(0, 0, w - 1, h - 1, 'k');
   g.fill(1, 1, w - 2, h - 2, 'c');
   const sx = 1 + inset, sy = 1 + inset, sw = w - 2 - 2 * inset;
   g.rect(sx, sy, sw, screenH, 's');
-  g.rect(sx, sy + screenH - lh, lw, lh, 'o');
+  g.rect(sx, sy + screenH - ah, aw, ah, 'o');
   if (foot) {
     g.rect(1, h - 1 - foot, w - 2, foot, 't');
     g.rect(1, h - 1 - foot, w - 2, 1, 'T');
@@ -56,11 +56,11 @@ export function tile(size = 32) {
     g.fill(1, 1, size - 2, size - 2, 'b');
     g.fill(1, 1, size - 2, 1, 'L').fill(1, 1, 1, size - 2, 'L');
     g.fill(2, size - 2, size - 2, size - 2, 'D').fill(size - 2, 2, size - 2, size - 2, 'D');
-    g.stamp(monitorPixels(20, 22, { screenH: 10, led: [4, 2], slot: 6, foot: 4 }).rows(), 6, 5);
+    g.stamp(monitorPixels(20, 22, { screenH: 10, accent: [4, 2], slot: 6, foot: 4 }).rows(), 6, 5);
   } else {
     // At 16 the tile goes edge to edge, without its outline or bevels.
     g.fill(0, 0, size - 1, size - 1, 'b');
-    g.stamp(monitorPixels(12, 12, { inset: 1, screenH: 6, led: [3, 2], slot: 0, foot: 2 }).rows(), 2, 2);
+    g.stamp(monitorPixels(12, 12, { inset: 1, screenH: 6, accent: [3, 2], slot: 0, foot: 2 }).rows(), 2, 2);
   }
   return g.rows();
 }
@@ -68,7 +68,7 @@ export function tile(size = 32) {
 /*
  * The desktop icon: the monitor at 32 by 32, 9x style, with beveled cream
  * plastic and a floppy slot on the chin. screen: 'sun' (the sunrise) or
- * 'led' (the base mark's LED).
+ * 'accent' (the base mark's accent).
  */
 export function computer(screen = 'sun') {
   const g = new Grid(32, 32);
@@ -109,13 +109,13 @@ export const drawMark = (rows, x = 0, y = 0, px = 1) => bitmap(rows, MARK_MAP, {
  *   inset: from the outer edge to the screen (18)
  *   screenH: the screen's height
  *   foot: the foot's height (22; 0 for none)
- *   led: [w, h] of the LED at the screen's bottom left, or null
+ *   accent: [w, h] of the accent at the screen's bottom left, or null
  *   slot: [w, h] of the slot at the chin's right, or null
- *   colors: { line, frame, screen, foot, footTop, led }
+ *   colors: { line, frame, screen, foot, footTop, accent }
  */
 export function frame(x, y, W, H, o = {}) {
   const line = o.line ?? 6, inset = o.inset ?? 18, foot = o.foot ?? 22;
-  const c = { line: P.ink, frame: P.cream, screen: P.screen, foot: P.steel, footTop: P.steelDark, led: P.orange, ...o.colors };
+  const c = { line: P.ink, frame: P.cream, screen: P.screen, foot: P.steel, footTop: P.steelDark, accent: P.orange, ...o.colors };
   const sx = x + inset, sy = y + inset, sw = W - 2 * inset, sh = o.screenH ?? Math.round((H - 2 * inset) * 0.6);
   let s = line ? rect(x, y, W, H, c.line) : '';
   s += rect(x + line, y + line, W - 2 * line, H - 2 * line, c.frame);
@@ -124,7 +124,7 @@ export function frame(x, y, W, H, o = {}) {
     s += rect(x + line, y + H - line - foot, W - 2 * line, Math.max(1, Math.round(foot / 5)), c.footTop);
   }
   s += rect(sx, sy, sw, sh, c.screen);
-  if (o.led) s += rect(sx, sy + sh - o.led[1], o.led[0], o.led[1], c.led);
+  if (o.accent) s += rect(sx, sy + sh - o.accent[1], o.accent[0], o.accent[1], c.accent);
   const chin = { y0: sy + sh, y1: y + H - line - foot };
   if (o.slot) {
     const [w, h] = o.slot;
