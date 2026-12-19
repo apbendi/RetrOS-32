@@ -133,7 +133,7 @@ export const CATALOG = [
   {
     id: 'desktop-icon', section: 'lockup', path: 'assets/lockup/desktop-icon',
     title: 'Desktop icon',
-    use: 'The computer labeled as a desktop labels it, in RetrOS System. On Desktop Blue only.',
+    use: 'The computer labeled as a desktop labels it, in OgOs System. On Desktop Blue only.',
     svg: () => doc(B.desktopIcon({ u: 1 }), 'OgOs', { crisp: true }), png: { scales: [2, 4, 8] },
   },
 

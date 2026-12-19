@@ -1,5 +1,5 @@
 /*
- * RetrOS System: the kernel's own 8x8 font, from lib/font8.c (font8x8 by
+ * OgOs System: the kernel's own 8x8 font, from lib/font8.c (font8x8 by
  * Daniel Hepper, public domain), set proportionally: each glyph keeps only
  * the columns it uses. It's the font OgOs draws its desktop in.
  *
@@ -7,7 +7,7 @@
  */
 export default {
   id: "system",
-  name: "RetrOS System",
+  name: "OgOs System",
   height: 8,
   baseline: 7,
   cap: 7,

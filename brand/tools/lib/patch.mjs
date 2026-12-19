@@ -23,7 +23,7 @@ function shadowDefs(id) {
 const merrow = (t) => `fill="none" stroke="${STITCH}" stroke-width="${f2(t)}" stroke-dasharray="1.4 2.2" opacity="0.5"`;
 
 /*
- * The monitor patch: cut to the RetrOS frame's shape. The screen is a
+ * The monitor patch: cut to the monitor's shape. The screen is a
  * window on space with a red planet rising from its bottom-left corner,
  * one orbit and a cream satellite; the name is on the chin and the mission
  * on the foot. 212 x 272.
@@ -64,8 +64,8 @@ export function monitorPatch(o = {}) {
 
 /*
  * The round patch: a cream edge, the name and mission around a blue band
- * with an orange dot at each side, and in the middle the RetrOS monitor
- * over a planet's limb, with the sun coming up at the lower left. 272
+ * with an orange dot at each side, and in the middle the monitor over a
+ * planet's limb, with the sun coming up at the lower left. 272
  * across.
  *   name ('OGOS'), mission ('MISSION 32'), shadow (false)
  */

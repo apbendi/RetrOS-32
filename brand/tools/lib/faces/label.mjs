@@ -1,5 +1,5 @@
 /*
- * OgOs Label: the compact face, after the RetrOS logo's name lettering.
+ * OgOs Label: the compact face.
  * Upright strokes are two pixels wide and crossbars one pixel tall, and
  * outer corners are cut by one pixel.
  *

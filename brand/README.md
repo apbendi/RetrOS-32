@@ -98,6 +98,6 @@ The kit changes through the operator's feedback, which is distilled into the kit
 
 ## Fonts and licenses
 
-- **The OgOs faces** (Display, Label, Micro) are the kit's own. Display and Label echo the RetrOS logo's lettering.
-- **RetrOS System** is the kernel's font, from `lib/font8.c`: font8x8, by Daniel Hepper, in the public domain.
+- **OgOs Display, Label and Micro** are the kit's own.
+- **OgOs System** is the kernel's font, from `lib/font8.c`: font8x8, by Daniel Hepper, in the public domain.
 - **Jost** is © The Jost Project Authors, under the SIL Open Font License 1.1 (`fonts/jost/OFL.txt`). The kit draws its outlines into SVGs, which the license allows.

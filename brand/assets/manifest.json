@@ -266,7 +266,7 @@
       "id": "desktop-icon",
       "section": "lockup",
       "title": "Desktop icon",
-      "use": "The computer labeled as a desktop labels it, in RetrOS System. On Desktop Blue only.",
+      "use": "The computer labeled as a desktop labels it, in OgOs System. On Desktop Blue only.",
       "svg": "assets/lockup/desktop-icon.svg",
       "size": [
         32,

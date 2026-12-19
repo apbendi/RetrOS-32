@@ -1,7 +1,7 @@
 /*
- * OgOs Display: the wordmark's face, after the RetrOS logo's screen
- * lettering. Every stroke is two pixels thick, across and down, and outer
- * corners are cut by one pixel. Diagonals step one column at a time.
+ * OgOs Display: the wordmark's face. Every stroke is two pixels thick,
+ * across and down, and outer corners are cut by one pixel. Diagonals step
+ * one column at a time.
  *
  * A glyph is 14 rows: capitals and figures on rows 0-10, small letters'
  * x-height on rows 3-10, ascenders from row 0, descenders on 11-13. Glyphs

@@ -1,6 +1,6 @@
 /*
- * The mark: the RetrOS monitor, front on. A dark outline, a cream case, a
- * dark screen with the orange accent in its bottom-left corner, a slot on the
+ * The mark: the monitor, front on. A dark outline, a cream case, a dark
+ * screen with the orange accent in its bottom-left corner, a slot on the
  * chin, and a steel foot. GUIDE.md, "The mark", has its anatomy.
  *
  * It comes as pixel masters drawn at fixed sizes (tile16, tile32,

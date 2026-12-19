@@ -14,18 +14,18 @@ That light starts as the accent, a small block of orange in the screen's corner.
 
 ## What it draws on
 
-- **The RetrOS logo:** a cream monitor with a dark screen and a bright accent on it. The mark shares its frame, but puts the accent at the bottom left and leaves the rest of the screen empty.
+- **RetrOS:** its monitor logo is the identity's initial inspiration.
 - **90s desktops:** the blue a fresh desktop shows; 32 × 32 beveled icons; BeOS's bright isometric pixel icons.
 - **Mission patches:** embroidered, flat colored, set in wide geometric capitals.
 - **The early web:** 88 × 31 buttons, linked from page footers.
 - **80s computer livery:** stripes that break into squares as they trail off.
-- **The OS itself:** RetrOS System, one of the faces, is the kernel's own 8 × 8 font (`lib/font8.c`).
+- **The OS itself:** OgOs System, one of the faces, is the kernel's own 8 × 8 font (`lib/font8.c`).
 
 ## Principles
 
 These run through everything below. They matter most where the rules run out: a new theme, a one-off, a piece nobody has made before.
 
-- **Riff, don't reproduce.** Take from the RetrOS logo and 90s computing, then change something that matters. A near copy of the RetrOS logo is too literal, and anything close to another OS's logo, like Windows 95's, is out.
+- **Riff, don't reproduce.** Take from 90s computing, then change something that matters. Anything close to an existing logo, like Windows 95's, is out.
 - **Every shape has a reason.** A geometric element is the computer, comes from it, or is the light. An abstract shape with no tie to the idea, like a decorative ring, doesn't belong.
 - **Retro needs an idea.** A period look on its own, like a retro typeface or a row of colored squares, reads as generic. A piece should carry the identity's idea: the computer, and its light coming up.
 - **Clean and well made.** Simple drawings, carefully finished, with a little detail that rewards a closer look, like the pixel shading and the sunrise on the desktop icon. Not busy, and never childish.
@@ -57,7 +57,7 @@ The mark is the monitor, front on, drawn as pixel art.
 
 ### The wordmark
 
-The name is **OgOs**, set in OgOs Display: two-pixel strokes, with the corners cut by one pixel. It echoes the RetrOS logo's screen lettering.
+The name is **OgOs**, set in OgOs Display: two-pixel strokes, with the corners cut by one pixel.
 
 ![The wordmark](assets/wordmark/wordmark-ink@8x.png)
 
@@ -74,7 +74,7 @@ The mark and the name together. Each lockup sits on one pixel grid: the monitor,
 | **Stacked** ([cream](assets/lockup/stacked-cream.svg), [ink](assets/lockup/stacked-ink.svg)) | Square and tall spaces. |
 | **Sunrise screen** ([svg](assets/lockup/sunrise-screen.svg)) | The hero lockup: a tall monitor whose whole screen is the sunrise, with the name once on the chin in OgOs Label. Splash screens, covers, stickers. |
 | **Widescreen** ([svg](assets/lockup/widescreen.svg)) | Wide, short spaces like banners. The monitor stretches so the name fits on the screen. This is the one place the screen carries the name, and then nothing else says it. |
-| **Desktop icon** ([svg](assets/lockup/desktop-icon.svg)) | The computer labeled as a desktop labels it, in RetrOS System. Only on Desktop Blue, and with no pointer or selection box. |
+| **Desktop icon** ([svg](assets/lockup/desktop-icon.svg)) | The computer labeled as a desktop labels it, in OgOs System. Only on Desktop Blue, and with no pointer or selection box. |
 
 **The name appears once.** No lockup puts it on the screen and below it as well.
 
@@ -133,7 +133,7 @@ The mark and the name together. Each lockup sits on one pixel grid: the monitor,
 | **OgOs Display** | 14 rows, caps 11 | The wordmark, headlines. |
 | **OgOs Label** | 11 rows, caps 9 | Taglines, subheads, the badge's name, the sunrise screen's chin. |
 | **OgOs Micro** | 3 × 5, capitals | Small print: a badge's line. |
-| **RetrOS System** | 8 × 8 | Labels, captions, interface text, the desktop icon's name: the OS's own voice. |
+| **OgOs System** | 8 × 8 | Labels, captions, interface text, the desktop icon's name: the OS's own voice. |
 | **Jost** Bold and Medium | outlines | The Mission Patch theme, and nothing else. |
 
 - **Pixel faces are the default.** Set them at whole pixel sizes. They're in `tools/lib/faces/`, and `pixelText()` sets them as SVG paths.
@@ -281,7 +281,7 @@ Some starting points: a floppy-disk label, an enamel pin, a BIOS-style boot scre
 - **Put the monitor on a platform** in isometric scenes.
 - **Put a single letter on the screen,** like an O in the middle of the monitor, as an icon.
 - **Make patches childish:** cartoon stars, twill, bright outlines.
-- **Copy a logo,** even loosely: another OS's, like Windows 95's, or RetrOS's own.
+- **Copy an existing logo,** even loosely, like Windows 95's.
 
 ## Checklist
 

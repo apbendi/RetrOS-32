@@ -88,7 +88,7 @@ export function widescreen(o = {}) {
 
 /*
  * The desktop icon: the 32 x 32 computer with the sunrise, and
- * the name under it in RetrOS System, as a desktop labels an icon, with no
+ * the name under it in OgOs System, as a desktop labels an icon, with no
  * selection box. opts: text, u (4), screen ('sun' | 'accent'), ground.
  */
 export function desktopIcon(o = {}) {

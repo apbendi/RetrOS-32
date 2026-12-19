@@ -3,7 +3,7 @@
  * anatomy, and the do's and don'ts. Each returns an SVG document; the
  * catalog renders them into assets/reference/.
  *
- * Captions are set in RetrOS System, the kernel's font, so the figures
+ * Captions are set in OgOs System, the kernel's font, so the figures
  * are on brand themselves.
  */
 import * as B from './lib/index.mjs';
@@ -74,7 +74,7 @@ export function typeFigure() {
   head('OGOS MICRO', 'Small print, capitals only. 3 x 5.');
   line('32-BIT OS  MISSION 32  POWERED BY OGOS', 'micro', 4, P.red);
   y += 16;
-  head('RETROS SYSTEM', 'The kernel\'s own 8 x 8 font: labels, captions, UI text.');
+  head('OGOS SYSTEM', 'The kernel\'s own 8 x 8 font: labels, captions, UI text.');
   line('Starting up. The quick brown fox jumps.', 'system', 3);
   y += 16;
   head('JOST', 'Mission Patch theme only. Bold and Medium capitals, tracked wide.');
