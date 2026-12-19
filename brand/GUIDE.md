@@ -1,6 +1,6 @@
 # OgOs brand guide
 
-This guide is how OgOs looks, and why. It covers the idea, what it draws on and the principles behind it, the base identity, the color, the type, the motifs, and the themes built on them. It ends with how to make something new, a checklist for judging it, and what the kit leaves out.
+This guide is how OgOs looks, and why. It covers the idea, what it draws on and the principles behind it, the base identity, the color, the type and the voice, the motifs, and the themes built on them. It ends with how to make something new, a checklist for judging it, and what the kit leaves out.
 
 It's written for anyone making something for OgOs, people and agents alike. [README.md](README.md) explains how to use the kit's files and tools, and how to change this guide. Where a rule's reason isn't obvious, it's given beside the rule.
 
@@ -8,9 +8,9 @@ It's written for anyone making something for OgOs, people and agents alike. [REA
 
 ## The idea
 
-OgOs is a 32-bit hobby operating system for x86. Its identity is **the computer it runs on**: a cream monitor, sitting on the blue of a 90s desktop, with **the light coming up in the bottom-left corner**.
+OgOs is a 32-bit operating system for x86 PCs, real and virtual: an old PC brought back to life, or a virtual machine on a new one. Its identity is **the computer it runs on**: a cream monitor, sitting on the blue of a 90s desktop, with **the light coming up in the bottom-left corner**.
 
-That light starts as the accent, a small block of orange in the screen's corner. Given room, it grows into a striped sun rising from the corner, so a computer coming on reads as a sunrise. The identity is warm, made by hand, and a little nostalgic. It's never a parody of an old OS, and never a copy of one.
+That light starts as the accent, a small block of orange in the screen's corner. Given room, it grows into a striped sun rising from the corner, so a computer coming on reads as a sunrise. The identity is warm, made by hand, and a little nostalgic, for an OS that's made to be used, not only looked at. It's never a parody of an old OS, and never a copy of one.
 
 ## What it draws on
 
@@ -140,6 +140,17 @@ The mark and the name together. Each lockup sits on one pixel grid: the monitor,
 - **Jost** is for patches: capitals, Bold for the name, Medium for the mission line, tracked about 0.2 em (0.33 for the small line). The kit sets it as outlines (`jostText`, `jostArc`), so files don't depend on installed fonts. Its files and license are in `fonts/jost/`.
 - **No other typefaces:** in particular, no squared techno faces like Saira, and no heavy grotesques or italics like Archivo Black Italic. A typeface joins the kit only with the operator's sign-off.
 - **Long text,** like documentation or a website's body copy, is set in the reader's system UI font (see "Outside the kit").
+
+## Voice
+
+OgOs looks nostalgic and speaks plainly. The pictures carry the 90s, so the words say what pictures can't: OgOs is a real operating system, made to be used, on an old PC or in a virtual machine.
+
+- **The tagline: The OG Operating System.** It spells out the name, since OgOs reads as OG OS. "OG" means the original, the real thing, a claim a new OS makes with a wink. Set it under or beside the wordmark, where the name is read and then explained. It's a reading of the name, not a second copy of it, so it doesn't break "the name appears once".
+- **The descriptor: A 32-bit OS for real and virtual PCs.** What OgOs is, in plain words. Use it wherever a piece has to explain OgOs: link previews, the repository's README, listings. Under the tagline, shorten it to "32-bit, for real and virtual PCs", so "OS" isn't said twice.
+- **A playful line: The Operating System for OGs.** For stickers, badges and merch, as a nod to people who grew up with 90s computers. It isn't the tagline, because it speaks only to them.
+- **Capitals:** the tagline in title case, so OG and OS stand out. OG is always two capitals, and its plural is OGs.
+- **Tone:** warm, plain and a little playful. Say what OgOs does, and let the work show it's real. Copy rarely needs "retro" or "nostalgic": the pictures already say it.
+- **Words to avoid:** "hobby", "toy", "experimental" and "clone", and anything else that makes OgOs sound like a side project or a copy of another OS.
 
 ## The pixel grid
 
@@ -287,6 +298,7 @@ Use this to judge any piece, your own or someone else's. The `ogos-brand-review`
 9. **Legibility:** does everything read at the size it'll be used? Is the small master used below the minimum sizes?
 10. **Clear space:** is there room around the lockup, with nothing crowding the mark?
 11. **The principles:** is it a riff rather than a copy? Does every shape have a reason? Is it clean, not busy?
+12. **The words:** are the tagline and descriptor as "Voice" gives them, and is the copy clear of the words to avoid?
 
 ## In the OS itself
 
@@ -312,6 +324,5 @@ The values are rounded, not tuned by eye: check a color on screen, in QEMU, befo
 The kit doesn't settle these. Where a piece needs one, use the default given here, and raise it with the operator when it matters.
 
 - **A face for long text,** like documentation or a website's body copy: use the reader's system UI font.
-- **A tagline:** the identity has none. Where a piece needs a line, describe the OS plainly, as the examples do: "A 32-bit hobby OS".
 - **The OS's own colors,** for the wallpaper, boot screen and icons inside OgOs: use the rounded values in "In the OS itself", checked on screen.
 - **Embroidery:** the patches are drawn in the palette, with no thread colors. Match threads to the palette with whoever makes them.

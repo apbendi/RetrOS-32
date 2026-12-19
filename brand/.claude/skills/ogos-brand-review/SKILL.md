@@ -50,6 +50,7 @@ Go through GUIDE.md's "Checklist" point by point, looking at the image each time
 9. **Legibility:** everything reads at the size it'll be used. Render it at that size and look.
 10. **Clear space** around the mark and lockups.
 11. **The principles:** a riff, not a copy; every shape has a reason; clean, not busy or childish.
+12. **The words:** the tagline and descriptor as "Voice" gives them; none of its words to avoid.
 
 New themes and riffs are allowed. Judge them by the four anchors in "Making a new theme" and by "Principles", not by whether they match an existing theme.
 

@@ -22,6 +22,7 @@ If the size or the place is unknown and it changes the design (a 16 px favicon a
 
 - **"The idea", "Principles" and "The base":** the base, the mark on Desktop Blue, is the default, and the principles cover what the rules don't.
 - **"Color" and "Type":** the palette, the contrast table, which face for what, and OgOs capitalization.
+- **"Voice",** if the piece says anything beyond the name: the tagline, the descriptor and the words to avoid.
 - **"The pixel grid":** whole-number scales, one base pixel.
 - **The theme section,** if one fits:
   - Isometric for a showpiece object.

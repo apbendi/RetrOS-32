@@ -1,5 +1,5 @@
 /*
- * OgOs Micro: a 3 by 5 face for small print, like a badge's tagline.
+ * OgOs Micro: a 3 by 5 face for small print, like a badge's line.
  * Capitals, figures and a little punctuation; small letters set as
  * capitals. M, N and W are 5 wide, since at 3 they read as H and n. O and
  * 0 are the same shape at this size.

@@ -604,7 +604,7 @@
       "id": "example-iso-hero",
       "section": "examples",
       "title": "Isometric hero",
-      "use": "A header or card in the Isometric theme: the desk set in the round, and the name in OgOs Display with its shadow.",
+      "use": "A header or card in the Isometric theme: the desk set in the round, the name in OgOs Display with its shadow, and the tagline.",
       "svg": "examples/iso-hero.svg",
       "size": [
         1200,
@@ -664,7 +664,7 @@
       "id": "example-social-card",
       "section": "examples",
       "title": "Social card",
-      "use": "The link preview for the site and repository: Desktop Blue, the sun in the corner, the horizontal lockup and one line.",
+      "use": "The link preview for the site and repository: Desktop Blue, the sun in the corner, the horizontal lockup, the tagline and the short descriptor.",
       "svg": "examples/social-card.svg",
       "size": [
         1200,

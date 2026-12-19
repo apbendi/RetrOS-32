@@ -68,7 +68,7 @@ export function typeFigure() {
   line('0123456789 .,:;!?&()', 'display', 3);
   y += 16;
   head('OGOS LABEL', 'Subheads, taglines, badges. 2-pixel uprights, 1-pixel bars; 11 rows.');
-  line('A 32-bit hobby OS', 'label', 4);
+  line('The OG Operating System', 'label', 4);
   line('ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789', 'label', 2);
   y += 16;
   head('OGOS MICRO', 'Small print, capitals only. 3 x 5.');
