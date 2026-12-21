@@ -30,6 +30,7 @@ Each point lands in one or more of these:
   - **Taste that runs across pieces** goes in "Principles".
   - **Things the operator drops,** like a typeface or a construction, become plain don'ts on "Do and don't", named so they aren't reinvented. Don't say they were ever part of the kit.
   - **Points the operator leaves open** go in "Outside the kit", with the default to use.
+- **The to-do list:** an item in `TODO.md` that the change settles comes out of it.
 - **A drawing:** a function in `tools/lib/`. A theme's pieces, a face's glyphs, the palette in `core.mjs`.
 - **An asset:** an entry in `tools/catalog.mjs`, added, changed or removed.
 - **An example:** `examples/*.mjs`.

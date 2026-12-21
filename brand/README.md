@@ -14,6 +14,7 @@ Open **[index.html](index.html)** in a browser to see everything at once. To lea
 | Path | What's there |
 |---|---|
 | `GUIDE.md` | The brand guide: the idea, the base, color, type, the sun, the themes, a checklist |
+| `TODO.md` | What the kit still needs, most important first |
 | `index.html` | The gallery: every asset and example, with its files. Generated |
 | `assets/` | Pre-rendered SVGs and PNGs: the mark, the wordmark, lockups, the sun, each theme's pieces, and the guide's figures. `assets/manifest.json` lists them, with what each is for; `assets/favicon.ico` is the favicon. Generated |
 | `examples/` | Compositions: `*.mjs` is the source, `*.svg` and `*.png` are its renders. Start new work by copying one |
