@@ -75,11 +75,11 @@ public:
 
     /* Draws the button */
     void draw(Window* window) {
-        color_t bg = focused ? COLOR_VGA_LIGHT_GRAY : 30;
+        color_t bg = focused ? COLOR_FACE_TRACK : COLOR_FACE;
         color_t fg = COLOR_INK;
         if (disabled) {
-            bg = COLOR_VGA_LIGHT_GRAY;
-            fg = COLOR_VGA_MEDIUM_DARK_GRAY;
+            bg = COLOR_FACE_TRACK;
+            fg = COLOR_FACE_TEXT_QUIET;
         }
 
         window->drawContouredBox(x, y, width, height, bg);
@@ -140,10 +140,10 @@ public:
     }
 
     void draw(Window* window) {
-        window->drawContouredBox(x, y, width, height, focused ? 31 : 30);
+        window->drawContouredBox(x, y, width, height, focused ? COLOR_PAPER : COLOR_FACE);
 
         if(size == 0){
-            window->drawText(x + 4, y + 4, text, COLOR_VGA_LIGHT_GRAY);
+            window->drawText(x + 4, y + 4, text, COLOR_FACE_TEXT_QUIET);
         } else {
             /* The end of the text, where it's typed, when it's longer than the box */
             int fits = (width - 8) / 8;
@@ -229,7 +229,7 @@ public:
         //window->drawContouredBox(x, y, width, height, focused ? 28 : 30);
 
         for (int i = 0; i < itemCount; i++) {
-            window->drawCircle(x + 2, y + 6 + i * 12, 2, COLOR_VGA_LIGHT_GRAY, 1);
+            window->drawCircle(x + 2, y + 6 + i * 12, 2, COLOR_FACE_SHADOW, 1);
             window->drawText(x + 4, y + 4 + i * 12, items[i], COLOR_INK);
         }
     }
@@ -261,7 +261,7 @@ public:
         window->drawContouredBox(x, y, width, height, COLOR_FACE);
         window->drawText(x + 16, y + 4, text, COLOR_INK);
         if (value) {
-            window->drawCircle(x + width - 6, y + 6, 2, COLOR_VGA_LIGHT_GRAY, 1);
+            window->drawCircle(x + width - 6, y + 6, 2, COLOR_FACE_SHADOW, 1);
         }
     }
 
