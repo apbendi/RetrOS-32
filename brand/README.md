@@ -21,6 +21,7 @@ Open **[index.html](index.html)** in a browser to see everything at once. To lea
 | `tools/lib/` | The drawing library. [tools/README.md](tools/README.md) is its reference |
 | `tools/catalog.mjs` | The list of assets the build renders |
 | `tools/build.mjs`, `render.mjs`, `make.mjs`, `check.mjs` | Build everything, render one composition, make a one-off piece, check files against the palette and type rules |
+| `tools/os-icons.mjs` | Writes the OS's icons from the kit's assets, into `rootfs/sysutil/icons/` |
 | `tools/figures.mjs` | The guide's figures: the palette, the type, the anatomy, the do's and don'ts |
 | `fonts/jost/` | Jost, the Mission Patch typeface, with its license |
 | `.claude/skills/` | `ogos-brand-create`, `ogos-brand-review` and `ogos-brand-update` |
@@ -42,6 +43,8 @@ node tools/make.mjs patch --shape round --mission "Release 1.0" --out release.sv
 node tools/make.mjs text "Hello" --face label --px 4 --color ink --bg paper --out hello.png
 node tools/make.mjs icon --size 512 --out icon.png
 ```
+
+**Put an asset in the OS as an icon:** add it to `ICONS` in `tools/os-icons.mjs`, and run `npm run os-icons`. It converts the asset to the OS's image format and palette, and lists any color that comes out well off. It also needs a C compiler, `cc`. The next build of the OS puts the icon on its disk.
 
 **Make something new.** Write a composition: a small module that draws with the library.
 1. Copy the closest file in `examples/` (all of them are compositions), and change it.

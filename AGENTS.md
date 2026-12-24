@@ -277,6 +277,7 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
   - **Other colors:** a file whose table lists the palette that way is used as it is. One an image editor saved with other colors, or in another order, is remapped: exact magenta becomes transparent, and every other color the palette's nearest.
   - **`bin/bmptool`** (`tools/bmp.c`) converts palette indexes to a BMP and back (`raw2bmp`, `bmp2raw`), writes C arrays from BMPs (`bmp2c`), and checks whether RetrOS can read a file, and whether its colors are remapped (`check`). It reads files with `lib/bmp.c`.
   - **New art:** `bmptool import IN.bmp OUT.bmp` converts the 24- or 32-bit BMP any image editor exports, or an editor's 8-bit one, to the format. Each pixel becomes the palette's nearest color (`palette_nearest`), and a pixel whose alpha is below half, or that's exact magenta, becomes transparent. A PNG goes through an editor's BMP export first.
+  - **From the brand kit:** `node brand/tools/os-icons.mjs` writes the icons drawn from the kit's assets, like the About logo, into `rootfs/sysutil/icons/`. Change those in the kit, not the BMP. It needs Node 22 and Chrome, and runs on the Mac.
   - **Tests:** `tests/images/run.sh` tests the reader and the tool on the Mac, under AddressSanitizer, with every layout, damaged and truncated files, and every BMP in `images/`.
 
 **Events:**

@@ -11,18 +11,17 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## Inside the OS
 
-### 1. The OS's icons and logo aren't the brand's
+### 1. The OS's icons aren't the brand's
 
-**Problem:** the icons and the About window's logo are still RetrOS's, and the kit has nothing to replace them with. It makes one desktop icon, as SVG and PNG, and the OS reads only 8-bit BMPs in its own palette.
-- **On the disk:** `rootfs/sysutil/icons/`, with the menus', Finder's and the Editor's icons, and `logo.bmp`, the About window's.
+**Problem:** apart from the About window's logo, the icons are still RetrOS's, and the kit has nothing to replace them with.
+- **On the disk:** `rootfs/sysutil/icons/`, with the menus', Finder's and the Editor's icons.
 - **In the kernel:** `images/`, with the message boxes' icons, the computer on the login window and the mouse cursor.
 
 **To do:**
-- **Draw them** in the colors in the guide's "In the OS itself", at the sizes the OS uses: mostly 16 × 16 and 32 × 32, with the logo at 85 × 95.
-- **Convert them:** `bin/bmptool import IN.bmp OUT.bmp` takes a 24- or 32-bit BMP, up to 256 pixels a side, and picks the palette's nearest colors.
-- **Consider an export in `tools/`,** so `npm run build` writes the BMPs from the kit's masters.
+- **Draw them** in the kit, in the colors in the guide's "In the OS itself", at the sizes the OS uses: mostly 16 × 16 and 32 × 32.
+- **Write them** with `tools/os-icons.mjs`. It writes only to `rootfs/sysutil/icons/` so far, so the kernel's need a second folder.
 
-**Done when:** a QEMU screenshot (the `run-in-qemu` skill) shows them in the menus, Finder, the Editor, About and the message boxes.
+**Done when:** a QEMU screenshot (the `run-in-qemu` skill) shows them in the menus, Finder, the Editor and the message boxes.
 
 ### 2. There's no text-mode mark
 
@@ -58,19 +57,18 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ### 5. Where the name lands in the OS
 
-**Not a kit change:** this is the map for the fork. These are the places users see the name or the logo:
+**Not a kit change:** this is the map for the fork. These are the places users still see RetrOS's name:
 
 | Where | What |
 |---|---|
 | `include/kernel.h` | `KERNEL_NAME` |
 | `kernel/kthreads/login.c` | The welcome window's title and text, and the virtual disk's label |
-| `kernel/kthreads/about.c` | The About window, and the readme's text |
+| `kernel/kthreads/about.c` | The readme's text |
 | `kernel/kthreads/shell.c` | `about_text`, and the text-mode banner |
 | `kernel/kthreads/taskbar.c` | The RetrOS menu's name |
 | `kernel/cmds.c` | The `about` command's ASCII art |
 | `kernel/kernel.c` | The text-mode greeting |
 | `boot/bootloader.s` | The bootloader's banners |
-| `rootfs/sysutil/icons/logo.bmp` | The About window's logo |
 | `rootfs/web/` | The pages the OS's web server serves |
 
 **Code names** are the fork's business, not the brand's: TinyCC's `TARGETOS_RetrOS`, `__RetrOS32MOCK`, and source comments.
