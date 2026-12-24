@@ -178,7 +178,7 @@ static void taskbar_close_menu(struct window* w)
 
 /**
  * @brief taskbar_mouse_event handles a click on the taskbar
- * Closes the menu if it's open, running the item clicked, and opens it if the click was on the Start button
+ * With the menu open, closes it, running the item clicked, if any. Otherwise a click on the Start button opens it.
  * @param w window
  * @param x x position of mouse
  * @param y y position of mouse
@@ -191,8 +191,8 @@ static void taskbar_mouse_event(struct window* w, int x, int y)
         if(item >= 0){
             dbgprintf("Clicked option %s\n", taskbar_items[item].name);
             taskbar_items[item].callback();
-            return;
         }
+        return;
     }
 
     if(taskbar_over_start(x, y)){
@@ -205,7 +205,7 @@ static void taskbar_mouse_event(struct window* w, int x, int y)
  */
 static void __kthread_entry taskbar(void)
 {
-    struct window* w = gfx_new_window(vbe_info->width, GFX_TASKBAR_HEIGHT + taskbar_menu_height(), GFX_IS_IMMUATABLE | GFX_HIDE_HEADER | GFX_HIDE_BORDER | GFX_IS_TRANSPARENT);
+    struct window* w = gfx_new_window(vbe_info->width, GFX_TASKBAR_HEIGHT + taskbar_menu_height(), GFX_IS_IMMUATABLE | GFX_HIDE_HEADER | GFX_HIDE_BORDER | GFX_IS_TRANSPARENT | GFX_NOTIFY_OUTSIDE_PRESS);
     if(w == NULL){
         warningf("Failed to create window for taskbar");
         return;
@@ -244,6 +244,9 @@ static void __kthread_entry taskbar(void)
             if(event.event == GFX_EVENT_MOUSE){
                 taskbar_mouse_event(w, event.data, event.data2);
                 dbgprintf("Mouse event: %d %d\n", event.data, event.data2);
+                changed = true;
+            } else if(event.event == GFX_EVENT_PRESS_OUTSIDE && taskbar_menu_open){
+                taskbar_close_menu(w);
                 changed = true;
             }
         }

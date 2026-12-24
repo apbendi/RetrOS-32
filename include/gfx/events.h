@@ -34,7 +34,13 @@ typedef enum gfx_events {
      */
     GFX_EVENT_MOUSE_DOWN,
     GFX_EVENT_MOUSE_MOVE,
-    GFX_EVENT_MOUSE_UP
+    GFX_EVENT_MOUSE_UP,
+    /**
+     * The left button went down somewhere else: on another window or the desktop, or through a transparent part of
+     * this one. Only for windows with GFX_NOTIFY_OUTSIDE_PRESS, e.g. to close a menu. It can come more than once for
+     * a press on the desktop, so handling it again must do nothing. data and data2 are 0.
+     */
+    GFX_EVENT_PRESS_OUTSIDE
 } gfx_event_t;
 
 /**

@@ -359,6 +359,7 @@ Syscalls run with interrupts enabled, so they can be preempted.
   - `GFX_EVENT_MOUSE_DOWN` where the press was;
   - `GFX_EVENT_MOUSE_MOVE` each frame the mouse has moved while the button is held, wherever the mouse is;
   - `GFX_EVENT_MOUSE_UP` where the button comes up, then the click if that's over the window.
+- **Presses elsewhere:** a window made with `GFX_NOTIFY_OUTSIDE_PRESS` gets a `GFX_EVENT_PRESS_OUTSIDE` when the button goes down on another window, the desktop or a transparent part of its own. The taskbar closes its menu on it (#21). It repeats while a press on the desktop is held, so handling it again must do nothing.
 - **Coordinates** are relative to the content, so a move or release outside the window is negative or past its size: read `data` and `data2` as `int16_t`.
 - **Modifiers:** `flags` has the modifier keys held, as on a key, so Shift+click is a press with `KEY_MOD_SHIFT`.
 - **Double and triple clicks:** a press on the same window within `WM_MULTI_CLICK_MS`, 500 ms, and `WM_MULTI_CLICK_DISTANCE`, 4 pixels, of the last one counts one more, up to 3, then starts again. `GFX_EVENT_CLICKS(flags)` gives a press's count. The window manager keeps the last press's window (`click_window`), which `ws_remove` clears.

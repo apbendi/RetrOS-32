@@ -39,6 +39,7 @@ Flags representing certain properties a window can have.
 - `GFX_HIDE_HEADER`: The window header is hidden.
 - `GFX_HIDE_BORDER`: The window border is hidden.
 - `GFX_NO_OPTIONS`: The window options are hidden.
+- `GFX_NOTIFY_OUTSIDE_PRESS`: The window gets a `GFX_EVENT_PRESS_OUTSIDE` for each press that isn't on it.
 
 ## Structs
 

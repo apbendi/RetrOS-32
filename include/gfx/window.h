@@ -50,6 +50,8 @@ typedef enum window_flags {
     GFX_HIDE_HEADER = 1 << 5,
     GFX_HIDE_BORDER = 1 << 6,
     GFX_NO_OPTIONS = 1 << 7,
+    /* The window gets a GFX_EVENT_PRESS_OUTSIDE for each press that isn't on it */
+    GFX_NOTIFY_OUTSIDE_PRESS = 1 << 8,
 } window_flag_t;
 
 /* window ops */
@@ -162,7 +164,8 @@ struct window {
         byte_t state;
     } is_maximized;
 
-    unsigned char flags;
+    /* window_flag_t */
+    uint16_t flags;
     char changed;
 
     /**

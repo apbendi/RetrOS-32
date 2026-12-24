@@ -103,7 +103,7 @@ struct wm_window_info {
     uint16_t x, y;
     uint16_t width, height;
     int pid;
-    unsigned char flags;
+    uint16_t flags;
     unsigned char maximized;
 };
 

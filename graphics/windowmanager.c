@@ -402,6 +402,19 @@ static int __wm_count_press(struct windowmanager* wm, struct window* window, int
     return wm->click_count;
 }
 
+/* Tells the windows that asked, with GFX_NOTIFY_OUTSIDE_PRESS, about a press on window, or on the desktop if it's NULL */
+static void __wm_notify_outside_press(struct windowmanager* wm, struct window* window)
+{
+    struct gfx_event e = {
+        .event = GFX_EVENT_PRESS_OUTSIDE
+    };
+    for (struct window* i = wm->windows; i != NULL; i = i->next){
+        if(i != window && HAS_FLAG(i->flags, GFX_NOTIFY_OUTSIDE_PRESS)){
+            gfx_push_event(i, &e);
+        }
+    }
+}
+
 static int wm_default_mouse_event(struct windowmanager* wm, int x, int y, char flags)
 {
     ERR_ON_NULL(wm);
@@ -500,6 +513,11 @@ static int wm_default_mouse_event(struct windowmanager* wm, int x, int y, char f
     if(moving != NULL){
         moving->ops->hover(moving, x, y);
         return ERROR_OK;
+    }
+
+    /* Before returning for the desktop. mouse_state stays 0 for a press there, so it's sent again while that's held. */
+    if((flags & MOUSE_LEFT) && wm->mouse_state == 0){
+        __wm_notify_outside_press(wm, window);
     }
 
     if(window == NULL){
