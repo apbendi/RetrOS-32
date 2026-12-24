@@ -326,7 +326,7 @@ static int __ws_key_event(struct windowserver* ws, unsigned char key, unsigned c
             ws->_wm->ops->workspace(ws->_wm, ws->workspace);
             ws->window_changes = 1;
             
-            /* Behind the workspace's windows, so the front one has the keyboard rather than the taskbar */
+            /* Behind the workspace's windows, as it was before it was clicked */
             if(ws->taskbar != NULL){
                 ws->_wm->ops->add(ws->_wm, ws->taskbar->gfx_window);
                 ws->_wm->ops->push_back(ws->_wm, ws->taskbar->gfx_window);
@@ -335,7 +335,7 @@ static int __ws_key_event(struct windowserver* ws, unsigned char key, unsigned c
         break;
     case ALT_F4:{
             /* What the close button does. Windows without one, the taskbar and the login and message boxes, stay. */
-            struct window* w = ws->_fullscreen != NULL ? ws->_fullscreen : ws->_wm->windows;
+            struct window* w = ws->_fullscreen != NULL ? ws->_fullscreen : wm_focused_window(ws->_wm);
             if(w == NULL || HAS_FLAG(w->flags, GFX_HIDE_HEADER) || HAS_FLAG(w->flags, GFX_NO_OPTIONS)){
                 break;
             }
@@ -353,9 +353,9 @@ static int __ws_key_event(struct windowserver* ws, unsigned char key, unsigned c
             /**
              * Leave fullscreen on the fullscreen window, even if another window has come to the front since:
              * a click, Alt+Tab or the fullscreen window's exit can change the front window. Otherwise make the
-             * front window fullscreen.
+             * focused window fullscreen.
              */
-            struct window* w = ws->_fullscreen != NULL ? ws->_fullscreen : ws->_wm->windows;
+            struct window* w = ws->_fullscreen != NULL ? ws->_fullscreen : wm_focused_window(ws->_wm);
             if(w == NULL || ws->ops->fullscreen(ws, w) < 0){
                 break;
             }
@@ -379,17 +379,23 @@ static int __ws_key_event(struct windowserver* ws, unsigned char key, unsigned c
             }
             dbgprintf("[WSERVER] Switching focus.\n");
             struct windowmanager* wm = ws->_wm;
-            wm->ops->push_back(wm, wm->windows);
+            struct window* w = wm_focused_window(wm);
+            if(w != NULL){
+                wm->ops->push_back(wm, w);
+            }
         }
         break;
     default: {
-            /* sends keyboard event to userspace, to the fullscreen window if there is one */
+            /* sends keyboard event to userspace, to the fullscreen window if there is one, or else the focused one */
             struct gfx_event e = {
                 .data = key,
                 .flags = modifiers,
                 .event = GFX_EVENT_KEYBOARD
             };
-            gfx_push_event(ws->_fullscreen != NULL ? ws->_fullscreen : ws->_wm->windows, &e);
+            struct window* w = ws->_fullscreen != NULL ? ws->_fullscreen : wm_focused_window(ws->_wm);
+            if(w != NULL){
+                gfx_push_event(w, &e);
+            }
         }
         break;
     }

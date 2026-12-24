@@ -52,6 +52,8 @@ typedef enum window_flags {
     GFX_NO_OPTIONS = 1 << 7,
     /* The window gets a GFX_EVENT_PRESS_OUTSIDE for each press that isn't on it */
     GFX_NOTIFY_OUTSIDE_PRESS = 1 << 8,
+    /* The window never gets the keyboard, even in front: it stays with the frontmost window that can take it */
+    GFX_NO_FOCUS = 1 << 9,
 } window_flag_t;
 
 /* window ops */
@@ -153,6 +155,7 @@ struct window {
      */
     spinlock_t buffer_lock;
 
+    /* Whether the window has the keyboard, which its title bar shows. Set by the window manager (__wm_update_focus). */
     byte_t in_focus;
     
     /* Where the window was, and its size, before it was maximized, to restore it to */

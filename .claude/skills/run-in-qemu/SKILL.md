@@ -49,7 +49,7 @@ $Q stop
 ## How it behaves
 
 - **The boot menu waits for a key,** and a key pressed before the menu is on screen is lost. `start` and `pick` read the menu from video memory, press the key once it's up, and press it again if the kernel doesn't start.
-- **Keyboard input goes to the front window.** A new window opens in front, so after `exec -d` the app has the keyboard, not the shell.
+- **Keyboard input goes to the front window,** or the one behind the taskbar when that's in front (`focused` in the `windows` list). A new window opens in front, so after `exec -d` the app has the keyboard, not the shell.
   - **`shell`** brings the shell back first. The shell isn't always in front after boot, because kernel threads open their windows in no fixed order.
   - **`focus`** lists the windows (F12), then clicks a part of NAME's title bar that no window in front covers, and checks the log for `Pushing window <name> to front`. That takes about half a second.
   - If the title bar is covered everywhere, `focus` falls back to Alt+Tab, which sends the front window to the back. It presses Alt+Tab until the window order repeats, then stops with NAME in front. That takes a couple of seconds.

@@ -205,7 +205,7 @@ static void taskbar_mouse_event(struct window* w, int x, int y)
  */
 static void __kthread_entry taskbar(void)
 {
-    struct window* w = gfx_new_window(vbe_info->width, GFX_TASKBAR_HEIGHT + taskbar_menu_height(), GFX_IS_IMMUATABLE | GFX_HIDE_HEADER | GFX_HIDE_BORDER | GFX_IS_TRANSPARENT | GFX_NOTIFY_OUTSIDE_PRESS);
+    struct window* w = gfx_new_window(vbe_info->width, GFX_TASKBAR_HEIGHT + taskbar_menu_height(), GFX_IS_IMMUATABLE | GFX_HIDE_HEADER | GFX_HIDE_BORDER | GFX_IS_TRANSPARENT | GFX_NOTIFY_OUTSIDE_PRESS | GFX_NO_FOCUS);
     if(w == NULL){
         warningf("Failed to create window for taskbar");
         return;

@@ -351,6 +351,11 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
 
 Syscalls run with interrupts enabled, so they can be preempted.
 
+**Keyboard focus** (#22): keys, and F10, Alt+F4 and Alt+Tab, go to the focused window, `wm_focused_window`: the frontmost on the workspace without `GFX_NO_FOCUS`. The front window isn't always it: the taskbar has that flag, so a click on it brings it to the front and leaves the keyboard where it was.
+- **`in_focus`,** which the title bar shows, is set only by `__wm_update_focus`, which every change to the window lists ends with, still holding the lock.
+- **In fullscreen,** the keys go to the fullscreen window instead.
+- **No focused window,** as on an empty workspace: keys are dropped.
+
 **Mouse:** the window manager remembers which window got the press (`pressed_window`). A release always goes to that window, but it only counts as a click if the cursor is still over it. Clicks are handled at the cursor's arrow tip (`VESA_CURSOR_HOTSPOT_X`/`_Y`).
 - **Reading it:** the driver queues each change of the buttons, folding the moves in between into the newest state, and `ws_draw` handles every queued state each frame (`mouse_get_event`). So a press and release within one long frame still make a click.
 - **Clicks:** `GFX_EVENT_MOUSE` is a click, at `data`, `data2` in the window's content. It's sent on the release.

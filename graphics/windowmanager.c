@@ -85,6 +85,39 @@ int init_windowmanager(struct windowmanager* wm, int flags)
     return ERROR_OK;
 }
 
+/**
+ * The window with the keyboard: the frontmost on the workspace that can take it, or NULL if there's none. The
+ * taskbar can't (GFX_NO_FOCUS), so a click on it leaves the keyboard where it was (#22).
+ * The window server calls it without the lock, and mustn't keep the window past the frame (#16).
+ */
+struct window* wm_focused_window(struct windowmanager* wm)
+{
+    ERR_ON_NULL_PTR(wm);
+
+    for(struct window* i = wm->windows; i != NULL; i = i->next){
+        if(!i->removed && !HAS_FLAG(i->flags, GFX_NO_FOCUS)){
+            return i;
+        }
+    }
+    return NULL;
+}
+
+/**
+ * Sets in_focus on the window with the keyboard, and on no other on the workspace. Every change to the list ends with
+ * this, while it holds wm->spinlock. A window whose focus changes is redrawn, since its title bar shows it (#180).
+ */
+static void __wm_update_focus(struct windowmanager* wm)
+{
+    struct window* focused = wm_focused_window(wm);
+    for(struct window* i = wm->windows; i != NULL; i = i->next){
+        byte_t in_focus = i == focused;
+        if(i->in_focus != in_focus){
+            i->in_focus = in_focus;
+            i->changed = 1;
+        }
+    }
+}
+
 /* default static functions for windowmanager ops */
 
 /**
@@ -112,23 +145,13 @@ static int wm_default_add(struct windowmanager* wm, struct window* window)
         return -ERROR_WINDOW_NOT_FOUND;
     }
 
-    /* Whether this workspace's list is empty. Not window_count, which counts every workspace's windows. */
-    struct window* current = wm->windows;
-
     /* Set next before publishing the window, so a walk without the lock never sees the list cut short */
-    window->next = current;
+    window->next = wm->windows;
     COMPILER_BARRIER();
     wm->windows = window;
     wm->window_count++;
 
-    if(current == NULL){
-        window->in_focus = 1;
-    } else if(!HAS_FLAG(window->flags, GFX_HIDE_HEADER)){
-        window->in_focus = 1;
-        /* Its title bar is drawn in another color now (#180) */
-        current->in_focus = 0;
-        current->changed = 1;
-    }
+    __wm_update_focus(wm);
 
     spin_unlock(&wm->spinlock);
 
@@ -154,6 +177,8 @@ static int wm_default_workspace(struct windowmanager* wm, int workspace)
     /* set new workspace */
     wm->windows = wm->workspaces[workspace];
     wm->workspace = workspace;
+
+    __wm_update_focus(wm);
 
     spin_unlock(&wm->spinlock);
 
@@ -209,10 +234,7 @@ static int wm_default_remove(struct windowmanager* wm, struct window* window)
         wm->window_count--;
     }
 
-    if(wm->windows) {
-        wm->windows->changed = 1;
-        wm->windows->in_focus = 1;
-    }
+    __wm_update_focus(wm);
 
     spin_unlock(&wm->spinlock);
 
@@ -222,6 +244,7 @@ static int wm_default_remove(struct windowmanager* wm, struct window* window)
 static int wm_default_push_back(struct windowmanager* wm, struct window* window)
 {
     ERR_ON_NULL(wm);
+    ERR_ON_NULL(window);
 
     if(wm->window_count < 2){
         return ERROR_OK;
@@ -240,8 +263,6 @@ static int wm_default_push_back(struct windowmanager* wm, struct window* window)
         return ERROR_OK;
     }
 
-    window->in_focus = 0;
-
     struct window* i;
     for (i = wm->windows; i != NULL && i->next != NULL; i = i->next);
     if (i){
@@ -254,21 +275,19 @@ static int wm_default_push_back(struct windowmanager* wm, struct window* window)
     window->changed = 1;
 
     /**
-     * The taskbar comes to the front only when it's clicked, for its menus. If it's in front now, it goes behind the
-     * window just pushed back, so Alt+Tab moves to the next window rather than to the taskbar (#89). Only the window
-     * server thread calls push_back, so nothing walks the list meanwhile.
+     * The taskbar comes to the front only when it's clicked, for its menu. If it's in front now, it goes behind the
+     * window just pushed back, so the window Alt+Tab moves to is in front of it (#89). Only the window server thread
+     * calls push_back, so nothing walks the list meanwhile.
      */
     struct window* front = wm->windows;
-    if(front != window && HAS_FLAG(front->flags, GFX_HIDE_HEADER)){
+    if(front != window && HAS_FLAG(front->flags, GFX_NO_FOCUS)){
         wm->windows = front->next;
         front->next = NULL;
         window->next = front;
+        front->changed = 1;
     }
 
-    if(wm->windows){
-        wm->windows->changed = 1;
-        wm->windows->in_focus = 1;
-    }
+    __wm_update_focus(wm);
 
     spin_unlock(&wm->spinlock);
 
@@ -300,21 +319,14 @@ static int wm_default_push_front(struct windowmanager* wm, struct window* window
         return ERROR_OK;
     }
 
-    if(!HAS_FLAG(window->flags, GFX_HIDE_HEADER) && wm->windows != NULL){
-        /* Its title bar is drawn in another color now (#180) */
-        wm->windows->in_focus = 0;
-        wm->windows->changed = 1;
-    }
     /* As in add: next first, so a walk without the lock never sees the list cut short */
     window->next = wm->windows;
     COMPILER_BARRIER();
     wm->windows = window;
 
-    if(!HAS_FLAG(window->flags, GFX_HIDE_HEADER)){
-        wm->windows->in_focus = 1;
-    }
-
     window->changed = 1;
+
+    __wm_update_focus(wm);
 
     spin_unlock(&wm->spinlock);
 
@@ -713,6 +725,7 @@ int wm_get_windows(struct windowmanager* wm, struct wm_window_info* out, int max
             info->pid = i->owner != NULL ? i->owner->pid : -1;
             info->flags = i->flags;
             info->maximized = i->is_maximized.state;
+            info->in_focus = i->in_focus;
         }
         count++;
     }
@@ -724,7 +737,7 @@ int wm_get_windows(struct windowmanager* wm, struct wm_window_info* out, int max
 /**
  * @brief Logs the current workspace's windows to the serial log, front to back, one line each:
  * <index> "<title>" x=<x> y=<y> w=<width> h=<height> pid=<owner>, then any of
- * minimized, maximized, no-title-bar and transparent.
+ * focused, minimized, maximized, no-title-bar and transparent.
  * x, y, w and h are the window's outer rectangle. The title bar is drawn GFX_WINDOW_HEADER_OVERHANG
  * pixels above y and is GFX_WINDOW_TITLE_HEIGHT tall, and a minimized window shows only its title bar.
  * The F12 key calls this, so tools can find windows whatever has focus.
@@ -742,7 +755,8 @@ void wm_log_windows(struct windowmanager* wm)
     dbgprintf("%d windows in workspace %d, front to back\n", count, wm->workspace);
     for (int i = 0; i < count && i < WM_LIST_MAX_WINDOWS; i++){
         struct wm_window_info* w = &windows[i];
-        dbgprintf("%d \"%s\" x=%d y=%d w=%d h=%d pid=%d%s%s%s%s\n", i, w->name, w->x, w->y, w->width, w->height, w->pid,
+        dbgprintf("%d \"%s\" x=%d y=%d w=%d h=%d pid=%d%s%s%s%s%s\n", i, w->name, w->x, w->y, w->width, w->height, w->pid,
+            w->in_focus ? " focused" : "",
             HAS_FLAG(w->flags, GFX_IS_HIDDEN) ? " minimized" : "",
             w->maximized ? " maximized" : "",
             HAS_FLAG(w->flags, GFX_HIDE_HEADER) ? " no-title-bar" : "",
