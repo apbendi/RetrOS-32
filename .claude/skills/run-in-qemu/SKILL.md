@@ -79,8 +79,8 @@ $Q stop
   | Start menu items | x 60; y 396 Terminal, 420 Finder, 444 SysInfo, 468 Editor, 492 Cube, 516 Colors, 540 Clock, 564 Calc, 588 Users, 612 Wolfstein, 642 Readme, 666 About, 696 Reboot, 720 Shutdown |
 
   For windows, use `windows`: it prints each window's rectangle and a point to click.
-  - `x`, `y`, `w` and `h` are the window's outer rectangle. Its title bar starts 4 px above `y` and is 12 px tall.
-  - The maximize, minimize and close buttons take the title bar from `x+w-40` rightwards.
+  - `x`, `y`, `w` and `h` are the window's rectangle, frame included. Its title bar is the first `TITLE_HEIGHT` rows (in `qctl.py`).
+  - The maximize, minimize and close buttons take the title bar's last `TITLE_BUTTONS` pixels.
   - The taskbar is a transparent window across the bottom of the screen. Only its bar, the last 32 rows, takes clicks.
 - **Each command takes a few hundred milliseconds.** That's fine for checking behaviour, but it can't judge smoothness, flicker or how something feels. Leave that to the human.
 

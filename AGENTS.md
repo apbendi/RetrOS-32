@@ -214,9 +214,9 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
 ## Graphics system
 
 **Window geometry** (`include/gfx/window.h`, `graphics/window.c`):
-- **Frame:** the title bar and borders are drawn `GFX_WINDOW_HEADER_OVERHANG` (4 px) above `window->y`.
-- **Content:** the content starts at `x+8, y+8`, and `inner_width`/`inner_height` are the outer size minus 16. A window's buffer is `inner`, with stride `pitch`, which equals `inner_width`, except in fullscreen, where it's the screen's pitch.
-- **Size limits:** no window is smaller than `GFX_WINDOW_MIN_WIDTH`×`GFX_WINDOW_MIN_HEIGHT` (128×48, frame included), so its frame fits inside it.
+- **Frame:** a window's `x`, `y`, `width` and `height` are the rectangle it's drawn in, frame included: the title bar, `GFX_WINDOW_TITLE_HEIGHT` rows, then borders of `GFX_WINDOW_BORDER` at the sides and below. A window without a title bar (`GFX_HIDE_HEADER`) has no frame.
+- **Content:** `inner_width`×`inner_height`, starting `gfx_window_inner_left` and `gfx_window_inner_top` from the window's `x` and `y`. `gfx_window_frame_width` and `gfx_window_frame_height` are how much bigger the window is. Use those four functions for any sum with the frame, rather than numbers. A window's buffer is `inner`, with stride `pitch`, which equals `inner_width`, except in fullscreen, where it's the screen's pitch.
+- **Size limits:** no window's content is smaller than `GFX_WINDOW_MIN_INNER_WIDTH`×`GFX_WINDOW_MIN_INNER_HEIGHT` (112×32), so its title bar has room for its buttons.
   - **Resizing:** `gfx_window_clamp_size` enforces the minimum and keeps the window on screen. The resize outline and `gfx_window_resize` both use it, so they agree. When there isn't enough memory, `gfx_window_resize` keeps the old size.
   - **Creating:** `gfx_new_window`, which is also apps' system call, refuses a size that isn't positive, and keeps the rest between the minimum and the screen. A window that didn't get the size it asked for gets a `GFX_EVENT_RESOLUTION` with the size it did get, and a warning goes to the log. The cap also keeps `width*height` from overflowing into a buffer smaller than the window.
 - **Creating:** `gfx_new_window` returns NULL when there isn't enough memory for the buffer. Kernel threads check for it and return. For apps, `gfx_create_window` in `lib/syscall.c` prints a message and exits, since an app without a window can't be seen or closed.

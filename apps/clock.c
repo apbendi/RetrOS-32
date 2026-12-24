@@ -17,7 +17,7 @@
 #include <libc.h>
 #include <syscall_helper.h>
 
-/* The window's content: as wide as the narrowest a window can be (GFX_WINDOW_MIN_WIDTH, less the frame) */
+/* The window's content: as wide as the narrowest a window can be (GFX_WINDOW_MIN_INNER_WIDTH) */
 #define CLOCK_WIDTH 112
 #define CLOCK_HEIGHT 140
 /* The face's center */

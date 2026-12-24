@@ -44,6 +44,11 @@ static struct window_ops default_window_ops = {
     .maximize = &gfx_window_maximize
 };
 
+/* The title bar's buttons, edges included, and the space between them */
+#define GFX_WINDOW_BUTTON_WIDTH 11
+#define GFX_WINDOW_BUTTON_HEIGHT 10
+#define GFX_WINDOW_BUTTON_GAP 1
+
 /* default windows draw ops */
 static struct window_draw_ops default_window_draw_ops = {
     .draw = &gfx_draw_window,
@@ -57,9 +62,39 @@ static struct window_draw_ops default_window_draw_ops = {
 };
 
 /**
- * The rectangle of the screen gfx_draw_window can draw the window into: its frame, from GFX_WINDOW_HEADER_OVERHANG
- * above its position, and its content, or only its outline while it's moved or resized. Clipped to the screen. It's
- * never smaller than what's drawn, since the window server redraws only rectangles like it (#180).
+ * Where a title bar button is on the screen. Drawing and clicks both use it, so they agree. The buttons are at the title
+ * bar's right end: maximize, minimize and exit.
+ */
+static struct gfx_rect gfx_window_button_rect(struct window* window, window_button_t button)
+{
+    int from_right = button == GFX_WINDOW_EXIT_BUTTON ? 0 : button == GFX_WINDOW_MINIMIZE_BUTTON ? 1 : 2;
+    int x = window->x + window->width - 2 - GFX_WINDOW_BUTTON_WIDTH - from_right*(GFX_WINDOW_BUTTON_WIDTH + GFX_WINDOW_BUTTON_GAP);
+    int y = window->y + 1;
+    return (struct gfx_rect){ x, y, x + GFX_WINDOW_BUTTON_WIDTH, y + GFX_WINDOW_BUTTON_HEIGHT };
+}
+
+/* Whether the window's title bar has the button. One that can't be resized has no maximize button. */
+static bool_t gfx_window_has_button(struct window* window, window_button_t button)
+{
+    if(button == GFX_WINDOW_NO_BUTTON || HAS_FLAG(window->flags, GFX_HIDE_HEADER) || HAS_FLAG(window->flags, GFX_NO_OPTIONS)){
+        return false;
+    }
+    return button != GFX_WINDOW_MAXIMIZE_BUTTON || window->is_resizable;
+}
+
+static void gfx_draw_window_button(uint8_t* buffer, struct window* window, window_button_t button, const char* symbol)
+{
+    if(!gfx_window_has_button(window, button)) return;
+
+    struct gfx_rect rect = gfx_window_button_rect(window, button);
+    vesa_inner_box(buffer, rect.x0, rect.y0, GFX_WINDOW_BUTTON_WIDTH-1, GFX_WINDOW_BUTTON_HEIGHT-1, COLOR_FACE);
+    vesa_write_str(buffer, rect.x0+2, rect.y0+1, symbol, COLOR_INK);
+}
+
+/**
+ * The rectangle of the screen gfx_draw_window can draw the window into: its frame and content, or only its outline while
+ * it's moved or resized. Clipped to the screen. It's never smaller than what's drawn, since the window server redraws
+ * only rectangles like it (#180).
  */
 struct gfx_rect gfx_window_extent(struct window* window)
 {
@@ -67,22 +102,17 @@ struct gfx_rect gfx_window_extent(struct window* window)
 
     if((window->is_moving.state == GFX_WINDOW_MOVING || window->resize) && !HAS_FLAG(window->flags, GFX_IS_IMMUATABLE)){
         /* As gfx_draw_window draws the outline: at the size the window gets on release, during a resize */
-        int width = window->resize ? window->pending_size.width+16 : window->width;
-        int height = window->resize ? window->pending_size.height+16 : window->height;
+        int width = window->resize ? window->pending_size.width+gfx_window_frame_width(window) : window->width;
+        int height = window->resize ? window->pending_size.height+gfx_window_frame_height(window) : window->height;
         rect = (struct gfx_rect){ window->x, window->y, window->x+width, window->y+height };
     } else {
-        /**
-         * The frame fits within the window's width and height, from GFX_WINDOW_HEADER_OVERHANG above it, since no
-         * window is smaller than GFX_WINDOW_MIN_WIDTH by GFX_WINDOW_MIN_HEIGHT (gfx_new_window, gfx_window_clamp_size).
-         * The title is centered, though, so one wider than the window reaches past both sides.
-         */
-        int padding = HAS_FLAG(window->flags, GFX_HIDE_HEADER) ? 0 : 8;
+        /* The title is centered, so one wider than the window reaches past both sides */
         int title_start = (window->width/2) - ((strlen(window->name)*8)/2);
         int title_end = title_start + strlen(window->name)*8 + 4;
         rect.x0 = window->x + MIN(title_start, 0);
-        rect.y0 = window->y - GFX_WINDOW_HEADER_OVERHANG;
-        rect.x1 = window->x + MAX(MAX(window->width, padding+window->inner_width), title_end);
-        rect.y1 = window->y + MAX(window->height, padding+window->inner_height);
+        rect.y0 = window->y;
+        rect.x1 = window->x + MAX(window->width, title_end);
+        rect.y1 = window->y + window->height;
     }
 
     rect.x0 = MAX(rect.x0, 0);
@@ -106,7 +136,6 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
     }
 
     struct gfx_theme* theme = kernel_gfx_current_theme();
-    int padding = HAS_FLAG(window->flags, GFX_HIDE_HEADER) ? 0 : 8;
     int background_color = window->in_focus ? window->color.border == 0 ? theme->window.border : window->color.border : theme->window.border;
 
     color_t border_light = window->color.border == 0 ? theme->window.border_accent_light : window->color.border;
@@ -114,8 +143,8 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
 
     if((window->is_moving.state == GFX_WINDOW_MOVING || window->resize) && !HAS_FLAG(window->flags, GFX_IS_IMMUATABLE)){
         /* During a resize, the outline shows the size the window gets on release */
-        int width = window->resize ? window->pending_size.width+16 : window->width;
-        int height = window->resize ? window->pending_size.height+16 : window->height;
+        int width = window->resize ? window->pending_size.width+gfx_window_frame_width(window) : window->width;
+        int height = window->resize ? window->pending_size.height+gfx_window_frame_height(window) : window->height;
 
         vesa_striped_line_horizontal(buffer, window->x, window->y, width, COLOR_INK, 2);
         vesa_striped_line_horizontal(buffer, window->x+2, window->y, width-2, COLOR_VGA_LIGHTEST_GRAY, 4);
@@ -142,8 +171,8 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
      * changes. A transparent window still goes pixel by pixel, leaving what's under its transparent pixels.
      */
     if(window->inner != NULL && !HAS_FLAG(window->flags, GFX_IS_HIDDEN)){
-        int left = window->x+padding;
-        int top = window->y+padding;
+        int left = window->x+gfx_window_inner_left(window);
+        int top = window->y+gfx_window_inner_top(window);
         int x_start = vesa_clip_x_start(left), x_end = vesa_clip_x_end(left+window->inner_width);
         int y_start = vesa_clip_y_start(top), y_end = vesa_clip_y_end(top+window->inner_height);
         int width = x_end - x_start;
@@ -164,86 +193,77 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         }
     }
 
-     if(!HAS_FLAG(window->flags, GFX_HIDE_HEADER)){            
-        /* Draw main frame of window with title bar and borders */
+    /* A window without a title bar has no frame at all */
+    if(HAS_FLAG(window->flags, GFX_HIDE_HEADER)) return;
+
+    /* The frame's edges on the screen: right and bottom are its last column and row */
+    int left = window->x, top = window->y;
+    int right = window->x + window->width - 1, bottom = window->y + window->height - 1;
+    int title_bottom = top + GFX_WINDOW_TITLE_HEIGHT - 1;
+
 #ifdef __WINDOWS_95
-        color_t header_color = window->in_focus ? 0x1 : COLOR_VGA_DARK_GRAY;
-        color_t header_text_color = window->in_focus ? 0x0f : COLOR_VGA_LIGHT_GRAY;
-#else 
-        color_t header_color = theme->window.background;
-        color_t header_text_color = window->in_focus ? COLOR_INK : COLOR_FACE_TEXT_QUIET;
+    color_t header_color = window->in_focus ? 0x1 : COLOR_VGA_DARK_GRAY;
+    color_t header_text_color = window->in_focus ? 0x0f : COLOR_VGA_LIGHT_GRAY;
+#else
+    color_t header_color = theme->window.background;
+    color_t header_text_color = window->in_focus ? COLOR_INK : COLOR_FACE_TEXT_QUIET;
 #endif // __WINDOWS_95
 
-        vesa_fillrect(buffer, window->x+6, window->y-4, window->width-10, 12, header_color);
+    /* The title bar, from the line along the window's top to the one above its content */
+    vesa_fillrect(buffer, left, top, window->width, GFX_WINDOW_TITLE_HEIGHT, header_color);
+    vesa_line_horizontal(buffer, left, top, window->width, border_dark);
+    vesa_line_horizontal(buffer, left, top+1, window->width, border_light);
+    vesa_line_horizontal(buffer, left, title_bottom-1, window->width, background_color);
+    vesa_line_horizontal(buffer, left, title_bottom, window->width, border_dark);
 
-        /* top */
-        vesa_line_horizontal(buffer, window->x+4, window->y-4, window->width-8, border_dark);
-        vesa_line_horizontal(buffer, window->x+4, window->y-3, window->width-8, border_light);
-
-        /* left */
-        vesa_line_horizontal(buffer, window->x+4, window->y+8, window->width-8, border_dark);
-        vesa_line_horizontal(buffer, window->x+4, window->y+7, window->width-8, background_color);
-
-        if(window->in_focus){
+    if(window->in_focus){
 #ifndef __WINDOWS_95
-            for (int i = 0; i < 3; i++){
-                vesa_line_horizontal(buffer, window->x+8, (window->y-1)+i*3, window->width-16, background_color);
-                vesa_line_horizontal(buffer, window->x+8, (window->y-2)+i*3, window->width-16, border_light);
-            }
-#endif // __WINDOWS_95
+        for (int i = 0; i < 3; i++){
+            vesa_line_horizontal(buffer, left+4, top+2+i*3, window->width-8, border_light);
+            vesa_line_horizontal(buffer, left+4, top+3+i*3, window->width-8, background_color);
         }
-
-        /* Title */
-        int title_position = (window->width/2) - ((strlen(window->name)*8)/2);
-        vesa_fillrect(buffer, window->x+title_position, window->y-2, strlen(window->name)*8 + 4, 8, header_color);
-        vesa_write_str(buffer, window->x+title_position+4, window->y-2, window->name, header_text_color);
+#endif // __WINDOWS_95
     }
+
+    /* Title */
+    int title_width = strlen(window->name)*8;
+    int title_x = left + window->width/2 - title_width/2;
+    vesa_fillrect(buffer, title_x, top+2, title_width + 4, 8, header_color);
+    vesa_write_str(buffer, title_x+4, top+2, window->name, header_text_color);
 
     if(!HAS_FLAG(window->flags, GFX_HIDE_BORDER) && !HAS_FLAG(window->flags, GFX_IS_HIDDEN)){
-         /* bottom */
-        vesa_fillrect(buffer, window->x+4, window->y+window->height-8, window->width-8, 4, theme->window.background);
-        vesa_line_horizontal(buffer, window->x+4, window->y+window->height-4, window->width-8, border_dark);
-        vesa_line_horizontal(buffer, window->x+4, window->y+window->height-5, window->width-8, background_color);
+        int sides = bottom - title_bottom + 1;
 
-        vesa_line_horizontal(buffer, window->x+4, window->y+window->height-8, window->width-8, border_dark);
-        vesa_line_horizontal(buffer, window->x+4, window->y+window->height-7, window->width-8, border_light);
-        
-        /* left */
-        vesa_fillrect(buffer, window->x+4, window->y+8, 4, window->height-4-8, theme->window.background);
-        vesa_line_vertical(buffer, window->x+4, window->y-3, window->height, border_dark);
-        vesa_line_vertical(buffer, window->x+5, window->y-3, window->height-1, border_light);
+        /* Each border from the outside in: Ink, then light or shadow, the face, shadow or light, and Ink around the content */
+        vesa_fillrect(buffer, left, title_bottom, GFX_WINDOW_BORDER, sides, theme->window.background);
+        vesa_fillrect(buffer, right-GFX_WINDOW_BORDER+1, title_bottom, GFX_WINDOW_BORDER, sides, theme->window.background);
+        vesa_fillrect(buffer, left, bottom-GFX_WINDOW_BORDER+1, window->width, GFX_WINDOW_BORDER, theme->window.background);
 
-        vesa_line_vertical(buffer, window->x+8, window->y+8, window->height-16, border_dark);
-        vesa_line_vertical(buffer, window->x+7, window->y+8, window->height-16, background_color);
+        int inner_left = left+GFX_WINDOW_BORDER-1, inner_right = right-GFX_WINDOW_BORDER+1, inner_bottom = bottom-GFX_WINDOW_BORDER+1;
+        int inner_width = inner_right - inner_left + 1, inner_height = inner_bottom - title_bottom + 1;
 
-        /* right */
-        vesa_fillrect(buffer, window->x+window->width-8, window->y+8, 4, window->height-4-8, theme->window.background);
-        vesa_line_vertical(buffer, window->x+window->width-4, window->y-4, window->height, border_dark);
-        vesa_line_vertical(buffer, window->x+window->width-5, window->y-4, window->height, background_color);
+        /* Around the content */
+        vesa_line_vertical(buffer, inner_left-1, title_bottom, inner_height, background_color);
+        vesa_line_vertical(buffer, inner_right+1, title_bottom, inner_height, border_light);
+        vesa_line_horizontal(buffer, inner_left, inner_bottom+1, inner_width, border_light);
+        vesa_line_vertical(buffer, inner_left, title_bottom, inner_height, border_dark);
+        vesa_line_vertical(buffer, inner_right, title_bottom, inner_height, border_dark);
+        vesa_line_horizontal(buffer, inner_left, title_bottom, inner_width, border_dark);
+        vesa_line_horizontal(buffer, inner_left, inner_bottom, inner_width, border_dark);
 
-        vesa_line_vertical(buffer, window->x+window->width-8, window->y+8, window->height-16, border_dark);
-        vesa_line_vertical(buffer, window->x+window->width-7, window->y+8, window->height-16, border_light);
+        /* Around the window */
+        vesa_line_vertical(buffer, left+1, top+1, window->height-2, border_light);
+        vesa_line_vertical(buffer, right-1, top+1, window->height-2, background_color);
+        vesa_line_horizontal(buffer, left+1, bottom-1, window->width-2, background_color);
+        vesa_line_vertical(buffer, left, top, window->height, border_dark);
+        vesa_line_vertical(buffer, right, top, window->height, border_dark);
+        vesa_line_horizontal(buffer, left, bottom, window->width, border_dark);
     }
 
-    if(!HAS_FLAG(window->flags, GFX_HIDE_HEADER) && !HAS_FLAG(window->flags, GFX_NO_OPTIONS)){
-
-        /* full screen */
-        if(window->is_resizable){    
-            vesa_inner_box(buffer, window->x+window->width-46+6,  window->y-3, 10, 9, theme->window.background);
-            vesa_write_str(buffer, window->x+window->width-44+6,  window->y-2, "^", COLOR_INK);
-        }
-
-        /* Minimize */
-        vesa_inner_box(buffer, window->x+window->width-34+6,  window->y-3, 10, 9, theme->window.background);
-        vesa_write_str(buffer, window->x+window->width-32+6,  window->y-2, "-", COLOR_INK);
-
-        /* Exit */
-        vesa_inner_box(buffer, window->x+window->width-22+6,  window->y-3, 10, 9, theme->window.background);
-        vesa_write_str(buffer, window->x+window->width-20+6,  window->y-2, "X", COLOR_INK);
-    }
-
-    return;
-}   
+    gfx_draw_window_button(buffer, window, GFX_WINDOW_MAXIMIZE_BUTTON, "^");
+    gfx_draw_window_button(buffer, window, GFX_WINDOW_MINIMIZE_BUTTON, "-");
+    gfx_draw_window_button(buffer, window, GFX_WINDOW_EXIT_BUTTON, "X");
+}
 
 void gfx_window_set_resizable()
 {
@@ -251,15 +271,15 @@ void gfx_window_set_resizable()
 }
 
 /**
- * @brief Limit a content size (16 px smaller than the window) to what a resize allows.
+ * @brief Limit a content size to what a resize allows.
  * Keep the title bar usable, but staying on screen wins: drawing is clipped (#4), so a window past
  * the edge would just be cut off, with its resize corner out of reach.
  * Used by both the resize outline and the resize itself, so they agree.
  */
 static void gfx_window_clamp_size(struct window* w, int* width, int* height)
 {
-    *width = MIN(MAX(*width, GFX_WINDOW_MIN_WIDTH-16), vbe_info->width - w->x - 16);
-    *height = MIN(MAX(*height, GFX_WINDOW_MIN_HEIGHT-16), vbe_info->height - w->y - 16);
+    *width = MIN(MAX(*width, GFX_WINDOW_MIN_INNER_WIDTH), vbe_info->width - w->x - gfx_window_frame_width(w));
+    *height = MIN(MAX(*height, GFX_WINDOW_MIN_INNER_HEIGHT), vbe_info->height - w->y - gfx_window_frame_height(w));
 }
 
 /* under construction */
@@ -273,7 +293,7 @@ static int gfx_window_resize(struct window* w, int width, int height)
         return -ERROR_INVALID_ARGUMENTS;
     }
 
-    /* Width and height are the content size, 16 px smaller than the window. */
+    /* Width and height are the content's, not the window's. */
     gfx_window_clamp_size(w, &width, &height);
     if(width <= 0 || height <= 0){
         return -ERROR_INVALID_ARGUMENTS;
@@ -320,8 +340,8 @@ static int gfx_window_resize(struct window* w, int width, int height)
 
     w->inner_height = height;
     w->inner_width = width;
-    w->width = width + 16;
-    w->height = height + 16;
+    w->width = width + gfx_window_frame_width(w);
+    w->height = height + gfx_window_frame_height(w);
     w->pitch = width;
 
     /* Copy over */
@@ -344,25 +364,15 @@ static int gfx_window_resize(struct window* w, int width, int height)
     return ERROR_OK;
 }
 
-/**
- * The title bar button at x, y on the screen. A window without a title bar or options has none, as gfx_draw_window
- * draws none, and one that can't be resized no maximize button
- */
+/* The title bar button at x, y on the screen */
 static window_button_t gfx_window_button_at(struct window* window, int x, int y)
 {
-    if(HAS_FLAG(window->flags, GFX_HIDE_HEADER) || HAS_FLAG(window->flags, GFX_NO_OPTIONS) || y < window->y - 3 || y > window->y - 3 + 9){
-        return GFX_WINDOW_NO_BUTTON;
-    }
-
-    int right = window->x + window->width;
-    if(x >= right - 22 + 6 && x <= right - 22 + 6 + 10){
-        return GFX_WINDOW_EXIT_BUTTON;
-    }
-    if(x >= right - 34 + 6 && x <= right - 34 + 6 + 10){
-        return GFX_WINDOW_MINIMIZE_BUTTON;
-    }
-    if(x >= right - 46 + 6 && x <= right - 46 + 6 + 10 && window->is_resizable){
-        return GFX_WINDOW_MAXIMIZE_BUTTON;
+    static const window_button_t buttons[] = { GFX_WINDOW_EXIT_BUTTON, GFX_WINDOW_MINIMIZE_BUTTON, GFX_WINDOW_MAXIMIZE_BUTTON };
+    for (int i = 0; i < 3; i++){
+        struct gfx_rect rect = gfx_window_button_rect(window, buttons[i]);
+        if(gfx_window_has_button(window, buttons[i]) && x >= rect.x0 && x < rect.x1 && y >= rect.y0 && y < rect.y1){
+            return buttons[i];
+        }
     }
     return GFX_WINDOW_NO_BUTTON;
 }
@@ -431,7 +441,7 @@ static void gfx_default_click(struct window* window, int x, int y)
             window->ops->move(window, window->is_maximized.x, window->is_maximized.y);
 
             /* resize sets width and height, and leaves them alone if it fails */
-            if(window->ops->resize(window, window->is_maximized.width-16, window->is_maximized.height-16) < 0){
+            if(window->ops->resize(window, window->is_maximized.width-gfx_window_frame_width(window), window->is_maximized.height-gfx_window_frame_height(window)) < 0){
                 window->ops->move(window, x, y);
                 return;
             }
@@ -456,11 +466,11 @@ static void gfx_default_hover(struct window* window, int x, int y)
         /**
          * Keep the point where the window was grabbed under the cursor. Each axis is clamped on its own,
          * so a window pushed against an edge slides along it instead of stopping.
-         * Everything the window draws stays on screen, including the frame above window->y. Drawing is
-         * clipped to the screen (#4), but a window cut off at an edge can't be dragged back; #18 covers that.
+         * The whole window stays on screen. Drawing is clipped to the screen (#4), but a window cut off at an edge
+         * can't be dragged back; #18 covers that.
          */
         window->x = MAX(MIN(x - window->is_moving.x, vbe_info->width - window->width), 0);
-        window->y = MAX(MIN(y - window->is_moving.y, vbe_info->height - window->height), GFX_WINDOW_HEADER_OVERHANG);
+        window->y = MAX(MIN(y - window->is_moving.y, vbe_info->height - window->height), 0);
 
         window->changed = 1;
     }
@@ -470,8 +480,8 @@ static void gfx_default_hover(struct window* window, int x, int y)
      * small kernel heap, so gfx_default_mouse_up resizes it once, on release.
      */
     if(window->resize && window->is_resizable){
-        int width = x-window->x-8;
-        int height = y-window->y-8;
+        int width = x - window->x - gfx_window_inner_left(window);
+        int height = y - window->y - gfx_window_inner_top(window);
         gfx_window_clamp_size(window, &width, &height);
         if(width > 0 && height > 0){
             window->pending_size.width = width;
@@ -485,13 +495,15 @@ static void gfx_default_mouse_down(struct window* window, int x, int y)
 {
     window->pressed_button = gfx_window_button_at(window, x, y);
 
-    if(gfx_point_in_rectangle(window->x, window->y-GFX_WINDOW_HEADER_OVERHANG, window->x+window->width-60, window->y+10, x, y)){
+    /* The title bar, left of its buttons */
+    int bar_right = gfx_window_button_rect(window, GFX_WINDOW_MAXIMIZE_BUTTON).x0;
+    if(x < bar_right && y < window->y + gfx_window_inner_top(window)){
         window->is_moving.state = GFX_WINDOW_MOVING;
         window->is_moving.x = x - window->x;
         window->is_moving.y = y - window->y;
     }
 
-    if(gfx_point_in_rectangle(window->x+window->width-8,  window->y+window->height-8, window->x+window->width,  window->y+window->height, x, y) && window->is_resizable){
+    if(x >= window->x+window->width-GFX_WINDOW_BORDER && y >= window->y+window->height-GFX_WINDOW_BORDER && window->is_resizable){
         dbgprintf("Clicked resize\n");
         window->resize = 1;
 
@@ -556,11 +568,11 @@ static int gfx_window_maximize(struct window* window)
     int x = window->x, y = window->y;
 
     /* Move first, since resizing keeps the window on screen from where it is */
-    window->ops->move(window, 0, GFX_WINDOW_HEADER_OVERHANG);
+    window->ops->move(window, 0, 0);
 
-    /* From the top of the screen, title bar included, to the top of the taskbar */
-    int height = vbe_info->height - GFX_TASKBAR_HEIGHT - GFX_WINDOW_HEADER_OVERHANG;
-    int ret = gfx_window_resize(window, vbe_info->width-16, height-16);
+    /* From the top of the screen to the top of the taskbar */
+    int height = vbe_info->height - GFX_TASKBAR_HEIGHT;
+    int ret = gfx_window_resize(window, vbe_info->width - gfx_window_frame_width(window), height - gfx_window_frame_height(window));
     if(ret < 0){
         window->ops->move(window, x, y);
         return ret;
@@ -594,10 +606,11 @@ struct window* gfx_new_window(int width, int height, window_flag_t flags)
         warningf("%s asked for a window of %dx%d\n", $process->current->name, width, height);
         return NULL;
     }
-    int frame = HAS_FLAG(flags, GFX_HIDE_HEADER) ? 0 : 16;
+    int frame_width = HAS_FLAG(flags, GFX_HIDE_HEADER) ? 0 : 2*GFX_WINDOW_BORDER;
+    int frame_height = HAS_FLAG(flags, GFX_HIDE_HEADER) ? 0 : GFX_WINDOW_TITLE_HEIGHT + GFX_WINDOW_BORDER;
     int asked_width = width, asked_height = height;
-    width = MIN(MAX(width, GFX_WINDOW_MIN_WIDTH - frame), vbe_info->width - frame);
-    height = MIN(MAX(height, GFX_WINDOW_MIN_HEIGHT - frame), vbe_info->height - frame);
+    width = MIN(MAX(width, GFX_WINDOW_MIN_INNER_WIDTH), vbe_info->width - frame_width);
+    height = MIN(MAX(height, GFX_WINDOW_MIN_INNER_HEIGHT), vbe_info->height - frame_height);
 
     struct window* w = create(struct window);
     if(w == NULL){
@@ -624,13 +637,8 @@ struct window* gfx_new_window(int width, int height, window_flag_t flags)
     w->inner_height = height;
     w->inner_width = width;
 
-    w->width = width;
-    w->height = height;
-
-    if(!HAS_FLAG(w->flags, GFX_HIDE_HEADER)){
-        w->width += 16;
-        w->height += 16;
-    }
+    w->width = width + frame_width;
+    w->height = height + frame_height;
 
     w->owner = $process->current;
     w->pitch = w->inner_width;

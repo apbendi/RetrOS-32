@@ -13,12 +13,16 @@ struct window;
 #include <kutils.h>
 
 #define GFX_MAX_WINDOW_NAME_SIZE 20
-#define GFX_WINDOW_TITLE_HEIGHT 12
-/* The title bar and borders are drawn this many pixels above window->y */
-#define GFX_WINDOW_HEADER_OVERHANG 4
-/* Smallest size a resize allows, leaving room for the title bar's buttons and drag area */
-#define GFX_WINDOW_MIN_WIDTH 128
-#define GFX_WINDOW_MIN_HEIGHT 48
+/**
+ * A window's frame, drawn within its x, y, width and height, around its content: the title bar above it, and borders
+ * at the sides and below. Each includes the lines at its edges. A window without a title bar has no frame. Use the
+ * functions below, which know that, rather than these sizes.
+ */
+#define GFX_WINDOW_TITLE_HEIGHT 13
+#define GFX_WINDOW_BORDER 5
+/* Smallest content a window can have, leaving room for the title bar's buttons and drag area */
+#define GFX_WINDOW_MIN_INNER_WIDTH 112
+#define GFX_WINDOW_MIN_INNER_HEIGHT 32
 #define GFX_MAX_EVENTS 10
 
 #define WINDOW_GET_PIXEL(w, x, y) w->inner[x + y * w->pitch]
@@ -89,6 +93,7 @@ struct window {
     /* TODO: create proper buttons */
     char buttons[5][GFX_MAX_WINDOW_NAME_SIZE];
     
+    /* Where the window is on the screen, and its size, frame included. inner_width and inner_height are its content's. */
     uint16_t x, y;
     uint16_t width, height, inner_width, inner_height;
     uint16_t pitch;
@@ -197,6 +202,28 @@ struct window {
 
 
 struct window* gfx_new_window(int width, int height, window_flag_t flags);
+
+/* Where a window's content starts, from its x and y */
+static inline int gfx_window_inner_left(const struct window* w)
+{
+    return HAS_FLAG(w->flags, GFX_HIDE_HEADER) ? 0 : GFX_WINDOW_BORDER;
+}
+
+static inline int gfx_window_inner_top(const struct window* w)
+{
+    return HAS_FLAG(w->flags, GFX_HIDE_HEADER) ? 0 : GFX_WINDOW_TITLE_HEIGHT;
+}
+
+/* How much bigger a window is than its content */
+static inline int gfx_window_frame_width(const struct window* w)
+{
+    return HAS_FLAG(w->flags, GFX_HIDE_HEADER) ? 0 : 2*GFX_WINDOW_BORDER;
+}
+
+static inline int gfx_window_frame_height(const struct window* w)
+{
+    return HAS_FLAG(w->flags, GFX_HIDE_HEADER) ? 0 : GFX_WINDOW_TITLE_HEIGHT + GFX_WINDOW_BORDER;
+}
 
 void gfx_draw_window(uint8_t* buffer, struct window* window);
 struct gfx_rect gfx_window_extent(struct window* window);

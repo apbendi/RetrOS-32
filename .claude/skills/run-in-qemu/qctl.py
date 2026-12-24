@@ -414,6 +414,11 @@ WINDOW_LINE = re.compile(r'wm_log_windows\(\): (\d+) "(.*)" x=(\d+) y=(\d+) w=(\
 # only its bar, its last rows (GFX_TASKBAR_HEIGHT in include/gfx/composition.h), takes them. This ignores an open Start menu.
 TASKBAR_BAR = 32
 
+# A title bar's height, and how much of its right end the maximize, minimize and close buttons can take
+# (GFX_WINDOW_TITLE_HEIGHT in include/gfx/window.h, and gfx_window_button_rect in graphics/window.c)
+TITLE_HEIGHT = 13
+TITLE_BUTTONS = 38
+
 
 def list_windows():
     """F12 makes the window server log the current workspace's windows, front to back (wm_log_windows)."""
@@ -443,21 +448,21 @@ def takes_click(w, x, y):
     elif "no-title-bar" in w["flags"]:
         top, bottom = w["y"], w["y"] + w["h"]
     elif "minimized" in w["flags"]:
-        # Only the title bar is drawn: it starts GFX_WINDOW_HEADER_OVERHANG (4) above y and is 12 tall
-        top, bottom = w["y"] - 4, w["y"] + 8
+        # Only the title bar is drawn
+        top, bottom = w["y"], w["y"] + TITLE_HEIGHT
     else:
-        top, bottom = w["y"] - 4, w["y"] + w["h"]
-    return w["x"] <= x <= w["x"] + w["w"] and top <= y <= bottom
+        top, bottom = w["y"], w["y"] + w["h"]
+    return w["x"] <= x < w["x"] + w["w"] and top <= y < bottom
 
 
 def title_bar_point(windows, target):
     """A point on target's title bar that no window in front of it covers, or None.
     Clicking a title bar brings the window to the front without sending the app a click.
-    The maximize, minimize and close buttons take its right end from x+w-40 on (gfx_default_click)."""
+    The maximize, minimize and close buttons take its right end."""
     if "no-title-bar" in target["flags"]:
         return None
-    y = target["y"] + 2
-    for x in range(target["x"] + 8, target["x"] + target["w"] - 42, 4):
+    y = target["y"] + TITLE_HEIGHT // 2
+    for x in range(target["x"] + 8, target["x"] + target["w"] - TITLE_BUTTONS, 4):
         if not any(takes_click(w, x, y) for w in windows[:target["index"]]):
             return x, y
     return None

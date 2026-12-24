@@ -73,7 +73,7 @@ static void __kthread_entry __msgbox(int argc, char* argv[])
     struct display_info display;
     display_get_info(&display);
 
-    w->ops->move(w,  display.width/2 - width/2, display.height/2 - height/2);
+    w->ops->move(w,  (display.width - w->width) / 2, (display.height - w->height) / 2);
 
     kernel_gfx_set_title(box->title);
 

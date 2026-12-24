@@ -373,11 +373,11 @@ static int wm_default_draw(struct windowmanager* wm, uint8_t* buffer, struct win
  */
 static void __wm_push_mouse(struct window* w, uint8_t event, int x, int y, int clicks)
 {
-    /* A fullscreen window's content starts at the screen's top left corner, not 8 px into the window */
-    int offset = (w->is_fullscreen || HAS_FLAG(w->flags, GFX_HIDE_HEADER)) ? 0 : 8;
+    /* A fullscreen window's content starts at the screen's top left corner, not inside a frame */
+    int left = w->is_fullscreen ? 0 : gfx_window_inner_left(w), top = w->is_fullscreen ? 0 : gfx_window_inner_top(w);
     struct gfx_event e = {
-        .data = (uint16_t)(int16_t)(x - (w->x + offset)),
-        .data2 = (uint16_t)(int16_t)(y - (w->y + offset)),
+        .data = (uint16_t)(int16_t)(x - (w->x + left)),
+        .data2 = (uint16_t)(int16_t)(y - (w->y + top)),
         .flags = kb_get_modifiers() | (clicks << GFX_EVENT_CLICKS_SHIFT),
         .event = event
     };
@@ -389,9 +389,8 @@ static bool_t __wm_over_content(struct window* w, int x, int y)
 {
     if(HAS_FLAG(w->flags, GFX_IS_HIDDEN)) return false;
 
-    int offset = HAS_FLAG(w->flags, GFX_HIDE_HEADER) ? 0 : 8;
-    int cx = x - (w->x + offset);
-    int cy = y - (w->y + offset);
+    int cx = x - (w->x + gfx_window_inner_left(w));
+    int cy = y - (w->y + gfx_window_inner_top(w));
     return cx >= 0 && cy >= 0 && cx < w->inner_width && cy < w->inner_height;
 }
 
@@ -444,21 +443,20 @@ static int wm_default_mouse_event(struct windowmanager* wm, int x, int y, char f
     struct window* moving = NULL;
     uint16_t x2 = 0, y2 = 0;
     for (struct window* i = wm->windows; i != NULL; i = i->next){
-        /* if mouse is in window, including the title bar drawn above it */
-        int top = HAS_FLAG(i->flags, GFX_HIDE_HEADER) ? i->y : i->y-GFX_WINDOW_HEADER_OVERHANG;
-        int bottom = i->y+i->height;
+        /* if mouse is in window, up to its last column and row */
+        int right = i->x+i->width-1;
+        int bottom = i->y+i->height-1;
 
         /* A minimized window only draws its title bar, so only the title bar takes the mouse */
         if(HAS_FLAG(i->flags, GFX_IS_HIDDEN)){
             if(HAS_FLAG(i->flags, GFX_HIDE_HEADER)) continue;
-            bottom = top+GFX_WINDOW_TITLE_HEIGHT;
+            bottom = i->y+GFX_WINDOW_TITLE_HEIGHT-1;
         }
 
-        if(gfx_point_in_rectangle(i->x, top, i->x+i->width, bottom, x, y)){
+        if(gfx_point_in_rectangle(i->x, i->y, right, bottom, x, y)){
             /* get coordinates inside of the window, within its content */
-            int offset = HAS_FLAG(i->flags, GFX_HIDE_HEADER) ? 0 : 8;
-            x2 = CLAMP( (x - (i->x+offset)), 0,  i->inner_width - 1);
-            y2 = CLAMP( (y - (i->y+offset)), 0,  i->inner_height - 1);
+            x2 = CLAMP( (x - (i->x+gfx_window_inner_left(i))), 0,  i->inner_width - 1);
+            y2 = CLAMP( (y - (i->y+gfx_window_inner_top(i))), 0,  i->inner_height - 1);
 
             /* check if the pixel is transparent (255) */
             if(WINDOW_GET_PIXEL(i, x2, y2) == 255 && HAS_FLAG(i->flags, GFX_IS_TRANSPARENT)){
@@ -603,9 +601,8 @@ struct window* wm_reset_mouse(struct windowmanager* wm, int x, int y, int* rel_x
     if(pressed != NULL && wm->dragging){
         drag = pressed;
         if(rel_x != NULL && rel_y != NULL){
-            int offset = (pressed->is_fullscreen || HAS_FLAG(pressed->flags, GFX_HIDE_HEADER)) ? 0 : 8;
-            *rel_x = x - (pressed->x + offset);
-            *rel_y = y - (pressed->y + offset);
+            *rel_x = x - (pressed->x + (pressed->is_fullscreen ? 0 : gfx_window_inner_left(pressed)));
+            *rel_y = y - (pressed->y + (pressed->is_fullscreen ? 0 : gfx_window_inner_top(pressed)));
         }
     }
 
@@ -738,8 +735,8 @@ int wm_get_windows(struct windowmanager* wm, struct wm_window_info* out, int max
  * @brief Logs the current workspace's windows to the serial log, front to back, one line each:
  * <index> "<title>" x=<x> y=<y> w=<width> h=<height> pid=<owner>, then any of
  * focused, minimized, maximized, no-title-bar and transparent.
- * x, y, w and h are the window's outer rectangle. The title bar is drawn GFX_WINDOW_HEADER_OVERHANG
- * pixels above y and is GFX_WINDOW_TITLE_HEIGHT tall, and a minimized window shows only its title bar.
+ * x, y, w and h are the window's rectangle, frame included. The title bar is its first GFX_WINDOW_TITLE_HEIGHT rows,
+ * all a minimized window shows.
  * The F12 key calls this, so tools can find windows whatever has focus.
  * 
  * @param wm windowmanager
