@@ -41,7 +41,7 @@
 #define EDGE_DARK_COLOR COLOR_FACE_TEXT_QUIET
 #define DISPLAY_COLOR COLOR_PAPER
 #define TEXT_COLOR COLOR_INK
-#define CLEAR_TEXT_COLOR COLOR_VGA_RED
+#define CLEAR_TEXT_COLOR COLOR_SIGNAL_RED
 #define INDICATOR_COLOR COLOR_FACE_TEXT_QUIET
 
 /* Powers of ten are exact as doubles, so digit math with them stays exact */
