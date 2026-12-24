@@ -941,7 +941,7 @@ struct windowserver* ws_new()
         return NULL;
     }
 
-    ws_set_background(ws, 0x17);
+    ws_set_background(ws, COLOR_DESKTOP_BLUE);
 
     kref_get(&ws->_krefs);
     return ws;

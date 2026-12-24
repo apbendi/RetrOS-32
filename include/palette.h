@@ -4,7 +4,8 @@
 #include <stdint.h>
 
 /**
- * The standard VGA palette: each entry's red, green and blue, from 0 to 63, as the VGA DAC takes them. Every color in
+ * The palette: the standard VGA palette, except that entries 248 to 254, which are black there, are the brand's core
+ * colors (COLOR_DESKTOP_BLUE and the rest, in colors.h). Each entry's red, green and blue, from 0 to 63, as the VGA DAC takes them. Every color in
  * RetrOS, drawn or stored, is an index into it. The kernel loads it at boot (vga_load_palette), and the host tools that
  * read and write images use it too, so lib/palette.c compiles on the host as well
  */
@@ -18,7 +19,7 @@ extern const uint8_t vga_palette[256][3];
 
 /**
  * The palette's color nearest red, green and blue from 0 to 255, the lowest index of those equally near. It's never
- * PALETTE_TRANSPARENT, nor the black entries before it, which index 0 already is.
+ * PALETTE_TRANSPARENT.
  */
 uint8_t palette_nearest(int red, int green, int blue);
 

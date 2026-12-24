@@ -1,6 +1,6 @@
 /**
  * @file palette.c
- * @brief The standard VGA palette, shared by the kernel, which loads it, apps, and the host tools that read and write
+ * @brief The palette, the standard VGA one with the brand's colors added, shared by the kernel, which loads it, apps, and the host tools that read and write
  * images, and the search for the palette color nearest any other.
  */
 
@@ -46,8 +46,13 @@ const uint8_t vga_palette[256][3] = {
     {11, 11, 16}, {12, 11, 16}, {13, 11, 16}, {15, 11, 16}, {16, 11, 16}, {16, 11, 15}, {16, 11, 13}, {16, 11, 12},
     {16, 11, 11}, {16, 12, 11}, {16, 13, 11}, {16, 15, 11}, {16, 16, 11}, {15, 16, 11}, {13, 16, 11}, {12, 16, 11},
     {11, 16, 11}, {11, 16, 12}, {11, 16, 13}, {11, 16, 15}, {11, 16, 16}, {11, 15, 16}, {11, 13, 16}, {11, 12, 16},
-    /* Black */
-    {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 0},
+    /**
+     * The brand's core colors (brand/GUIDE.md), where the standard palette repeats black, each rounded to the DAC's 6
+     * bits a channel: Desktop Blue, Ink, Case Cream, Paper, Sunrise Orange, Signal Red and Screen
+     */
+    {8, 23, 39}, {4, 7, 11}, {59, 58, 54}, {60, 60, 57}, {63, 26, 11}, {55, 17, 11}, {4, 9, 14},
+    /* Transparent, and black where it's drawn anyway */
+    {0, 0, 0},
 };
 
 uint8_t palette_nearest(int red, int green, int blue)

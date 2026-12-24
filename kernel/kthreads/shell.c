@@ -676,7 +676,7 @@ void bg(int argc, char* argv[]){
 	}
 
 	if(memcmp(argv[1], "reset", 6) == 0){
-		gfx_set_background_color(3);
+		gfx_set_background_color(COLOR_DESKTOP_BLUE);
 		return;
 	}
 

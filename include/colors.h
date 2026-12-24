@@ -20,8 +20,8 @@ enum grays {
 };
 
 /**
- * Transparent: not drawn in icons, or in a GFX_IS_TRANSPARENT window's content. Like the palette's other entries from
- * 248, it's black otherwise, which index 0 already gives
+ * Transparent: not drawn in icons, or in a GFX_IS_TRANSPARENT window's content. It's black otherwise, which index 0
+ * already gives
  */
 #define COLOR_TRANSPARENT 0xFF
 
@@ -37,5 +37,14 @@ enum grays {
 /* Black and white */
 #define COLOR_BLACK 0x00
 #define COLOR_WHITE 0x0F
+
+/* The brand's core colors (brand/GUIDE.md, "Color"), which lib/palette.c puts in entries the VGA palette leaves black */
+#define COLOR_DESKTOP_BLUE 248
+#define COLOR_INK 249
+#define COLOR_CASE_CREAM 250
+#define COLOR_PAPER 251
+#define COLOR_SUNRISE_ORANGE 252
+#define COLOR_SIGNAL_RED 253
+#define COLOR_SCREEN 254
 
 #endif /* D0F51827_3250_49B2_9614_254FFF11BBC3 */

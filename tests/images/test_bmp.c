@@ -137,7 +137,7 @@ static uint8_t* random_pixels(int count, int (*allowed)(int))
 /* Indexes whose color no lower index has, so remapping by color gives them back */
 static int distinct_color(int i)
 {
-    return i == 255 || (i != 16 && i != 31 && i < 248);
+    return i == 255 || (i != 16 && i != 31);
 }
 
 static void test_layouts(void)
