@@ -27,7 +27,7 @@
 #include <scheduler.h>
 #include <msgbox.h>
 
-/* The Start button, its icon included: where it's drawn, and where it takes clicks */
+/* The Start button, its icon included, as it's drawn. It also takes clicks from there to the screen's corner. */
 #define TASKBAR_START_X 4
 #define TASKBAR_START_Y 4
 #define TASKBAR_START_WIDTH 86
@@ -135,10 +135,10 @@ static int taskbar_item_at(int x, int y)
     return -1;
 }
 
+/* Whether a click at x, y is on the Start button, or between it and the screen's corner, where the mouse stops */
 static bool_t taskbar_over_start(int x, int y)
 {
-    int top = taskbar_bar_y() + TASKBAR_START_Y;
-    return x >= TASKBAR_START_X && x < TASKBAR_START_X + TASKBAR_START_WIDTH && y >= top && y < top + TASKBAR_START_HEIGHT;
+    return x < TASKBAR_START_X + TASKBAR_START_WIDTH && y >= taskbar_bar_y() + TASKBAR_START_Y;
 }
 
 static void taskbar_open_menu(struct window* w)
