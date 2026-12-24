@@ -51,8 +51,9 @@ const uint8_t vga_palette[256][3] = {
     /**
      * The brand's core colors (brand/GUIDE.md), where the standard palette repeats black, each rounded to the DAC's 6
      * bits a channel: Desktop Blue, Ink, Case Cream, Paper, Sunrise Orange, Signal Red and Screen
+     * Paper's red is a step higher, since the nearest values give it as much green as red, which looks green
      */
-    {8, 23, 39}, {4, 7, 11}, {59, 58, 54}, {60, 60, 57}, {63, 26, 11}, {55, 17, 11}, {4, 9, 14},
+    {8, 23, 39}, {4, 7, 11}, {59, 58, 54}, {61, 60, 57}, {63, 26, 11}, {55, 17, 11}, {4, 9, 14},
     /* Transparent, and black where it's drawn anyway */
     {0, 0, 0},
 };

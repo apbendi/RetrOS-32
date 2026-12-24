@@ -255,7 +255,7 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
   - **16–31:** a gray ramp.
   - **32–247:** 24 hues at three saturations (+0, +24, +48) and three brightnesses (+0, +72, +144). Red is 40, then 112 and 184 darker.
   - **245 to 247:** `COLOR_SKY`, behind selected text and files (`COLOR_SELECTION`), and two darker creams from the brand's ramp, in place of three dark colors nothing used.
-  - **248–254:** the brand's core colors, black in the standard palette: `COLOR_DESKTOP_BLUE`, the desktop's default color, `COLOR_INK`, `COLOR_CASE_CREAM`, `COLOR_PAPER`, `COLOR_SUNRISE_ORANGE`, `COLOR_SIGNAL_RED` and `COLOR_SCREEN`. Each is within 2 of `brand/GUIDE.md`'s hex a channel, as close as the DAC's 6 bits get.
+  - **248–254:** the brand's core colors, black in the standard palette: `COLOR_DESKTOP_BLUE`, the desktop's default color, `COLOR_INK`, `COLOR_CASE_CREAM`, `COLOR_PAPER`, `COLOR_SUNRISE_ORANGE`, `COLOR_SIGNAL_RED` and `COLOR_SCREEN`. Each is within 2 of `brand/GUIDE.md`'s hex a channel, as close as the DAC's 6 bits get, except Paper, whose red is 3 over: the nearest values look green.
   - **255:** transparent, black where it's drawn.
   - **The interface's colors:** window frames, the taskbar, menus, buttons and scroll bars use `COLOR_FACE` (Case Cream), `COLOR_FACE_LIGHT` (white), `COLOR_FACE_TRACK` (246) and `COLOR_FACE_SHADOW` (247), with `COLOR_FACE_TEXT_QUIET` for inactive titles, so use those rather than grays. The Terminal's colors, Case Cream on Screen, are in `default.cfg`.
   - **Changing an entry** means rewriting the color table of every BMP in `images/` and `rootfs/sysutil/icons/` to match, or they're read as other colors and remapped, and `tests/images/run.sh` fails.
