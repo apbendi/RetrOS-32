@@ -257,7 +257,7 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
   - **246 and 247:** two darker creams from the brand's ramp, in place of two dark blue-grays nothing used.
   - **248–254:** the brand's core colors, black in the standard palette: `COLOR_DESKTOP_BLUE`, the desktop's default color, `COLOR_INK`, `COLOR_CASE_CREAM`, `COLOR_PAPER`, `COLOR_SUNRISE_ORANGE`, `COLOR_SIGNAL_RED` and `COLOR_SCREEN`. Each is within 2 of `brand/GUIDE.md`'s hex a channel, as close as the DAC's 6 bits get.
   - **255:** transparent, black where it's drawn.
-  - **The interface's colors:** window frames, the taskbar, menus, buttons and scroll bars use `COLOR_FACE` (Case Cream), `COLOR_FACE_LIGHT` (white), `COLOR_FACE_TRACK` (246) and `COLOR_FACE_SHADOW` (247), so use those rather than grays. The Terminal's colors, Case Cream on Screen, are in `default.cfg`.
+  - **The interface's colors:** window frames, the taskbar, menus, buttons and scroll bars use `COLOR_FACE` (Case Cream), `COLOR_FACE_LIGHT` (white), `COLOR_FACE_TRACK` (246) and `COLOR_FACE_SHADOW` (247), with `COLOR_FACE_TEXT_QUIET` for inactive titles, so use those rather than grays. The Terminal's colors, Case Cream on Screen, are in `default.cfg`.
   - **Changing an entry** means rewriting the color table of every BMP in `images/` and `rootfs/sysutil/icons/` to match, or they're read as other colors and remapped, and `tests/images/run.sh` fails.
 - **Transparent:** 255, `COLOR_TRANSPARENT`. It isn't drawn in icons, or in the content of a window made with `GFX_IS_TRANSPARENT`, like the taskbar.
 - **Images in memory** are their pixels' palette indexes, row by row from the top left, with no header. `struct image` (`include/image.h`) holds one with its size.

@@ -55,5 +55,7 @@ enum grays {
 #define COLOR_FACE_LIGHT COLOR_VGA_LIGHTEST_GRAY
 #define COLOR_FACE_TRACK 246
 #define COLOR_FACE_SHADOW 247
+/* Quiet text on a face, like an inactive window's title: a warm dark gray, 4.6:1 on Case Cream */
+#define COLOR_FACE_TEXT_QUIET 163
 
 #endif /* D0F51827_3250_49B2_9614_254FFF11BBC3 */
