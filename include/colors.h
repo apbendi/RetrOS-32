@@ -47,6 +47,10 @@ enum grays {
 #define COLOR_SIGNAL_RED 253
 #define COLOR_SCREEN 254
 
+/* Sky, one of the brand's support colors, and what's behind selected text and files */
+#define COLOR_SKY 245
+#define COLOR_SELECTION COLOR_SKY
+
 /**
  * The interface's raised parts, like window frames, the taskbar and buttons: Case Cream, with a white light edge, and
  * two darker creams from the brand's ramp, one for a scroll bar's track and one for shadows and quiet lines

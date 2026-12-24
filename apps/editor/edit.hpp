@@ -14,8 +14,8 @@
 #define COLOR_BG COLOR_PAPER
 #define COLOR_TEXT COLOR_VGA_MEDIUM_DARK_GRAY
 #define COLOR_MISC COLOR_VGA_MISC
-/* Behind selected text: a pale blue in the standard VGA palette */
-#define COLOR_SELECTED 80
+/* Behind selected text */
+#define COLOR_SELECTED COLOR_SELECTION
 
 /**
  * The colors of C, in .c and .h files only (#143): indexes into the VGA palette (lib/palette.c), dark enough to read

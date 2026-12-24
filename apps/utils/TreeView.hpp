@@ -23,7 +23,7 @@
 #include <fs/fs.h>
 
 /* Behind the highlighted file's row: the pale blue the Editor draws behind selected text */
-#define TREE_VIEW_HIGHLIGHT 80
+#define TREE_VIEW_HIGHLIGHT COLOR_SELECTION
 
 /* The icons a file's row can show, from /sysutil/icons. TREE_ICON_FILE is for a file no ending below matches */
 enum {
