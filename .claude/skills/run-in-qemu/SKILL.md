@@ -23,8 +23,8 @@ $Q shell "exec -d /bin/graphs.o"      # bring the shell to the front, type the c
 $Q wait "Created new window for /bin/graphs" --timeout 10
 $Q log                                # serial lines since that last action, without window-focus noise
 $Q shot                               # saves .qemu/shot-HHMMSS.png and prints the path; Read it to look
-$Q click 30 9                         # open the Start menu
-$Q click 50 49                        # ...and pick Finder
+$Q click 30 758                       # open the Start menu
+$Q click 50 530                       # ...and pick Finder
 $Q stop
 ```
 
@@ -71,17 +71,17 @@ $Q stop
   - QEMU's PS/2 mouse only moves relatively, so every mouse command first pushes the cursor into the top-left corner, then moves from there.
   - The click lands on the cursor's arrow tip (`VESA_CURSOR_HOTSPOT_X`/`_Y`), and the script allows for it.
   - The taskbar logs `taskbar(): Mouse event: X Y` for its clicks, which is a quick way to check where one landed.
-- **Places to click.** These are fixed and the same at every resolution:
+- **Places to click,** at 1024×768. They're fixed to the bottom of the screen, so at another resolution, add its height less 768 to Y:
 
   | What | X, Y |
   |---|---|
-  | Start | 30, 9 |
-  | Start menu items | x 50; y 33 Terminal, 49 Finder, 65 SysInfo, 81 Editor, 97 Cube, 113 Colors, 129 Clock, 145 Calc, 161 Users, 177 Wolfstein, 199 Readme, 215 About, 237 Reboot, 253 Shutdown |
+  | Start | 30, 758 |
+  | Start menu items | x 50; y 514 Terminal, 530 Finder, 546 SysInfo, 562 Editor, 578 Cube, 594 Colors, 610 Clock, 626 Calc, 642 Users, 658 Wolfstein, 680 Readme, 696 About, 718 Reboot, 734 Shutdown |
 
   For windows, use `windows`: it prints each window's rectangle and a point to click.
   - `x`, `y`, `w` and `h` are the window's outer rectangle. Its title bar starts 4 px above `y` and is 12 px tall.
   - The maximize, minimize and close buttons take the title bar from `x+w-40` rightwards.
-  - The taskbar is a transparent window across the top of the screen. Only its bar, the top 20 or so pixels, takes clicks.
+  - The taskbar is a transparent window across the bottom of the screen. Only its bar, the last 22 rows, takes clicks.
 - **Each command takes a few hundred milliseconds.** That's fine for checking behaviour, but it can't judge smoothness, flicker or how something feels. Leave that to the human.
 
 ## Repeating an action until something fails

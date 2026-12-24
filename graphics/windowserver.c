@@ -12,6 +12,7 @@
 #include <gfx/windowserver.h>
 #include <keyboard.h>
 #include <gfx/gfxlib.h>
+#include <gfx/composition.h>
 #include <scheduler.h>
 #include <gfx/events.h>
 #include <memory.h>
@@ -576,8 +577,8 @@ static void __ws_composite(struct windowserver* ws, uint8_t* buffer, struct gfx_
 
     vesa_set_clip(rect.x0, rect.y0, rect.x1, rect.y1);
 
-    /* write current workspace at the right bottom of screen, numbered from 1 like Alt+1 to Alt+4 */
-    vesa_printf(buffer, 8, vbe_info->height -8, 0x1F, "Workspace %d", ws->workspace + 1);
+    /* The current workspace, at the bottom left above the taskbar, numbered from 1 like Alt+1 to Alt+4 */
+    vesa_printf(buffer, 8, vbe_info->height - GFX_TASKBAR_HEIGHT - 12, 0x1F, "Workspace %d", ws->workspace + 1);
 
     ws->_wm->ops->draw(ws->_wm, buffer, ws->_wm->windows);
 

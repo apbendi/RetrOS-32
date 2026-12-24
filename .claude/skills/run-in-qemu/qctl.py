@@ -410,8 +410,8 @@ def drag(x1, y1, x2, y2, shift=False):
 
 WINDOW_LINE = re.compile(r'wm_log_windows\(\): (\d+) "(.*)" x=(\d+) y=(\d+) w=(\d+) h=(\d+) pid=(-?\d+)(.*)')
 
-# The taskbar is a transparent window across the top of the screen. Clicks go through its transparent
-# pixels, so only its bar (TASKBAR_HEIGHT in kernel/kthreads/taskbar.c) takes them. This ignores an open Start menu.
+# The taskbar is a transparent window across the bottom of the screen. Clicks go through its transparent pixels, so
+# only its bar, its last rows (GFX_TASKBAR_HEIGHT in include/gfx/composition.h), takes them. This ignores an open Start menu.
 TASKBAR_BAR = 22
 
 
@@ -439,7 +439,7 @@ def list_windows():
 def takes_click(w, x, y):
     """Whether window w would take a click at screen pixel x,y (see wm_default_mouse_event)."""
     if "transparent" in w["flags"]:
-        top, bottom = w["y"], w["y"] + TASKBAR_BAR
+        top, bottom = w["y"] + w["h"] - TASKBAR_BAR, w["y"] + w["h"]
     elif "no-title-bar" in w["flags"]:
         top, bottom = w["y"], w["y"] + w["h"]
     elif "minimized" in w["flags"]:

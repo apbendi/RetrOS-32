@@ -556,10 +556,11 @@ static int gfx_window_maximize(struct window* window)
     int x = window->x, y = window->y;
 
     /* Move first, since resizing keeps the window on screen from where it is */
-    window->ops->move(window, 0, 26);
+    window->ops->move(window, 0, GFX_WINDOW_HEADER_OVERHANG);
 
-    /* Placed at y 26, a window this tall ends exactly at the bottom of the screen */
-    int ret = gfx_window_resize(window, vbe_info->width-16, vbe_info->height-42);
+    /* From the top of the screen, title bar included, to the top of the taskbar */
+    int height = vbe_info->height - GFX_TASKBAR_HEIGHT - GFX_WINDOW_HEADER_OVERHANG;
+    int ret = gfx_window_resize(window, vbe_info->width-16, height-16);
     if(ret < 0){
         window->ops->move(window, x, y);
         return ret;

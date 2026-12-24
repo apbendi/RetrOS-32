@@ -27,12 +27,9 @@
 #include <scheduler.h>
 #include <msgbox.h>
 
-/* The bar's rows, its edge included */
-#define TASKBAR_HEIGHT 22
-
 /* The Start button, its icon included: where it's drawn, and where it takes clicks */
 #define TASKBAR_START_X 4
-#define TASKBAR_START_Y 2
+#define TASKBAR_START_Y 4
 #define TASKBAR_START_WIDTH 86
 #define TASKBAR_START_HEIGHT 16
 
@@ -113,16 +110,16 @@ static int taskbar_menu_height(void)
     return taskbar_item_offset(TASKBAR_ITEMS) + TASKBAR_MENU_PADDING;
 }
 
-/* The bar's top row in the window */
-static int taskbar_bar_y(void)
+/* The menu's top row in the window. It opens upward, so it ends where the bar starts. */
+static int taskbar_menu_y(void)
 {
     return 0;
 }
 
-/* The menu's top row in the window */
-static int taskbar_menu_y(void)
+/* The bar's top row in the window */
+static int taskbar_bar_y(void)
 {
-    return taskbar_bar_y() + TASKBAR_HEIGHT;
+    return taskbar_menu_y() + taskbar_menu_height();
 }
 
 /* The item at x, y in the window while the menu is open, or -1 */
@@ -150,12 +147,12 @@ static void taskbar_open_menu(struct window* w)
     int width = TASKBAR_MENU_WIDTH, height = taskbar_menu_height();
 
     w->draw->rect(w, x, y, width, height, COLOR_FACE);
-    /* Its edges: Ink around it, with a shadow inside the right and bottom ones */
-    w->draw->rect(w, x+width-2, y, 1, height, COLOR_FACE_SHADOW);
-    w->draw->rect(w, x, y+height-2, width, 1, COLOR_FACE_SHADOW);
+    /* Its edges: Ink around it, but for the bar's below it, with light inside the top one and a shadow inside the right */
+    w->draw->rect(w, x, y+1, width, 1, COLOR_FACE_LIGHT);
+    w->draw->rect(w, x+width-2, y+1, 1, height-1, COLOR_FACE_SHADOW);
     w->draw->rect(w, x, y, 1, height, COLOR_INK);
     w->draw->rect(w, x+width-1, y, 1, height, COLOR_INK);
-    w->draw->rect(w, x, y+height-1, width, 1, COLOR_INK);
+    w->draw->rect(w, x, y, width, 1, COLOR_INK);
 
     for (int i = 0; i < TASKBAR_ITEMS; i++){
         int left = x + TASKBAR_MENU_PADDING, top = y + taskbar_item_offset(i);
@@ -208,13 +205,14 @@ static void taskbar_mouse_event(struct window* w, int x, int y)
  */
 static void __kthread_entry taskbar(void)
 {
-    struct window* w = gfx_new_window(vbe_info->width, TASKBAR_HEIGHT + taskbar_menu_height(), GFX_IS_IMMUATABLE | GFX_HIDE_HEADER | GFX_HIDE_BORDER | GFX_IS_TRANSPARENT);
+    struct window* w = gfx_new_window(vbe_info->width, GFX_TASKBAR_HEIGHT + taskbar_menu_height(), GFX_IS_IMMUATABLE | GFX_HIDE_HEADER | GFX_HIDE_BORDER | GFX_IS_TRANSPARENT);
     if(w == NULL){
         warningf("Failed to create window for taskbar");
         return;
     }
 
-    w->ops->move(w, 0, 0);
+    /* At the bottom of the screen */
+    w->ops->move(w, 0, vbe_info->height - w->height);
     struct time time;
     struct gfx_event event;
     /* The longest the clock text can be, in any of the [time] formats in sysutil/default.cfg */
@@ -222,18 +220,18 @@ static void __kthread_entry taskbar(void)
     /* Text wraps to the left edge within 10 px of the right one, so keep the clock's last character out of there */
     int timedate_x = w->inner_width - (timedate_length*8) - 8;
 
-    /* The bar, with a shadow and an Ink line along its bottom */
+    /* The bar, with an Ink line and a light one along its top */
     int bar_y = taskbar_bar_y();
-    w->draw->rect(w, 0, bar_y, vbe_info->width, TASKBAR_HEIGHT, COLOR_FACE);
-    w->draw->rect(w, 0, bar_y+TASKBAR_HEIGHT-2, vbe_info->width, 1, COLOR_FACE_SHADOW);
-    w->draw->rect(w, 0, bar_y+TASKBAR_HEIGHT-1, vbe_info->width, 1, COLOR_INK);
+    w->draw->rect(w, 0, bar_y, vbe_info->width, GFX_TASKBAR_HEIGHT, COLOR_FACE);
+    w->draw->rect(w, 0, bar_y, vbe_info->width, 1, COLOR_INK);
+    w->draw->rect(w, 0, bar_y+1, vbe_info->width, 1, COLOR_FACE_LIGHT);
 
     /* The Start button: its icon, then its name on the button's face */
     int start_y = bar_y + TASKBAR_START_Y;
     gfx_button(TASKBAR_START_X + 20, start_y, TASKBAR_START_WIDTH - 20, TASKBAR_START_HEIGHT, "Start");
     w->draw->image(w, TASKBAR_START_X + 4, start_y, icon_get("menu_16"));
 
-    w->draw->image(w, timedate_x - 20, bar_y + 2, icon_get("wlan_16"));
+    w->draw->image(w, timedate_x - 20, start_y, icon_get("wlan_16"));
 
     /* Minute of the last clock redraw, -1 to draw right away */
     int last_minute = -1;
@@ -260,8 +258,8 @@ static void __kthread_entry taskbar(void)
             time_format_time(time_text, sizeof(time_text), &time, false);
             time_format_date(date_text, sizeof(date_text), &time, TIME_DATE_LONG);
 
-            w->draw->rect(w, timedate_x, bar_y + 5, timedate_length*8, 10, COLOR_FACE);
-            w->draw->textf(w, timedate_x, bar_y + 5, COLOR_INK, "%s %s", time_text, date_text);
+            w->draw->rect(w, timedate_x, start_y + 4, timedate_length*8, 10, COLOR_FACE);
+            w->draw->textf(w, timedate_x, start_y + 4, COLOR_INK, "%s %s", time_text, date_text);
             changed = true;
         }
 
