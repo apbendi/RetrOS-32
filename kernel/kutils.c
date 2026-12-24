@@ -252,18 +252,24 @@ void kernel_panic(const char* reason)
     //backtrace();
     /* The window server may have stopped partway through redrawing part of the screen */
     vesa_reset_clip();
-    /* fill screen with blue */
-    memset((uint8_t*)vbe_info->framebuffer, 0x01, vbe_info->pitch * vbe_info->height);
+    /* A panic early in boot comes before the palette is loaded, when the brand's colors are all black */
+    if($kernel->graphic_mode != KERNEL_FLAG_TEXTMODE){
+        vga_load_palette();
+    }
+    memset((uint8_t*)vbe_info->framebuffer, COLOR_DESKTOP_BLUE, vbe_info->pitch * vbe_info->height);
 
     const char* message = "KERNEL PANIC";
     int message_len = strlen(message);
 
+    /* The heading is on a Case Cream band, since Signal Red is hard to read on Desktop Blue */
+    vesa_fillrect((uint8_t*)vbe_info->framebuffer, 8, vbe_info->height/3 - 32, message_len*16 + 16, 24, COLOR_CASE_CREAM);
+
     for (int i = 0; i < message_len; i++){
-        vesa_put_char16((uint8_t*)vbe_info->framebuffer, message[i], 16+(i*16), vbe_info->height/3 - 24, 15);
+        vesa_put_char16((uint8_t*)vbe_info->framebuffer, message[i], 16+(i*16), vbe_info->height/3 - 28, COLOR_SIGNAL_RED);
     }
     
     struct pcb* pcb = $process->current;
-    vesa_printf((uint8_t*)vbe_info->framebuffer, 16, vbe_info->height/3, 15, "A critical error has occurred and your system is unable to continue operating.\nThe cause of this failure appears to be an essential system component.\n\nReason:\n%s\n\n###### PCB ######\npid: %d\nname: %s\nesp at last switch: 0x%x\nebp at last switch: 0x%x\nkesp: 0x%x\nkebp: 0x%x\nentry point: 0x%x\nstate: %s\nstack limit: 0x%x\nstack used at last switch: 0x%x (0x%x - 0x%x)\nPage Directory: 0x%x\nCS: %d\nDS:%d\n\n\nPlease power off and restart your device.\nRestarting may resolve the issue if it was caused by a temporary problem.\nIf this screen appears again after rebooting, it indicates a more serious issue.",
+    vesa_printf((uint8_t*)vbe_info->framebuffer, 16, vbe_info->height/3, COLOR_CASE_CREAM, "A critical error has occurred and your system is unable to continue operating.\nThe cause of this failure appears to be an essential system component.\n\nReason:\n%s\n\n###### PCB ######\npid: %d\nname: %s\nesp at last switch: 0x%x\nebp at last switch: 0x%x\nkesp: 0x%x\nkebp: 0x%x\nentry point: 0x%x\nstate: %s\nstack limit: 0x%x\nstack used at last switch: 0x%x (0x%x - 0x%x)\nPage Directory: 0x%x\nCS: %d\nDS:%d\n\n\nPlease power off and restart your device.\nRestarting may resolve the issue if it was caused by a temporary problem.\nIf this screen appears again after rebooting, it indicates a more serious issue.",
     reason, pcb->pid, pcb->name, pcb->ctx.esp, pcb->ctx.ebp, pcb->kesp, pcb->kebp, pcb->ctx.eip, pcb_status[pcb->state], pcb->stackptr, (int)((pcb->stackptr+0x2000-1) - pcb->ctx.esp), (pcb->stackptr+0x2000-1), pcb->ctx.esp,  pcb->page_dir, pcb->cs, pcb->ds);
 
     PANIC();
