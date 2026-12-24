@@ -104,7 +104,7 @@ void __kthread_entry kclock(int argc, char* argv[])
 
 		w->draw->line(w, FACE_Y, FACE_X, FACE_Y + (50*sin_60[angle_id])/1.5, FACE_X + (50*cos_60[angle_id])/1.5, theme->window.text);
 		w->draw->line(w, FACE_Y, FACE_X, FACE_Y + (50*sin_60[now.minute])/1.1, FACE_X + (50*cos_60[now.minute])/1.1, theme->window.text);
-		w->draw->line(w, FACE_Y, FACE_X, FACE_Y + (50*sin_60[now.second])/1.1, FACE_X + (50*cos_60[now.second])/1.1, COLOR_VGA_RED);
+		w->draw->line(w, FACE_Y, FACE_X, FACE_Y + (50*sin_60[now.second])/1.1, FACE_X + (50*cos_60[now.second])/1.1, COLOR_SIGNAL_RED);
 
         /* e.g. "2:05 PM" and "Oct 18", or "14:05" and "18 Oct", centered by their length */
         time_format_time(text, sizeof(text), &now, false);
