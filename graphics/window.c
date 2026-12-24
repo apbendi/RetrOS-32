@@ -344,10 +344,13 @@ static int gfx_window_resize(struct window* w, int width, int height)
     return ERROR_OK;
 }
 
-/* The title bar button at x, y on the screen. A window without options has none, and one that can't be resized no maximize button */
+/**
+ * The title bar button at x, y on the screen. A window without a title bar or options has none, as gfx_draw_window
+ * draws none, and one that can't be resized no maximize button
+ */
 static window_button_t gfx_window_button_at(struct window* window, int x, int y)
 {
-    if(HAS_FLAG(window->flags, GFX_NO_OPTIONS) || y < window->y - 3 || y > window->y - 3 + 9){
+    if(HAS_FLAG(window->flags, GFX_HIDE_HEADER) || HAS_FLAG(window->flags, GFX_NO_OPTIONS) || y < window->y - 3 || y > window->y - 3 + 9){
         return GFX_WINDOW_NO_BUTTON;
     }
 
