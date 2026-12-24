@@ -20,6 +20,11 @@ struct window;
  */
 #define GFX_WINDOW_TITLE_HEIGHT 20
 #define GFX_WINDOW_BORDER 5
+/**
+ * The grip in the bottom right corner of a window that can be resized: a triangle whose sides along the window's edges
+ * are this long. It covers the content's corner too, by gfx_window_grip_inner of its last column and row.
+ */
+#define GFX_WINDOW_GRIP_SIZE 20
 /* Smallest content a window can have, leaving room for the title bar's buttons and drag area */
 #define GFX_WINDOW_MIN_INNER_WIDTH 112
 #define GFX_WINDOW_MIN_INNER_HEIGHT 32
@@ -151,6 +156,12 @@ struct window {
         uint16_t height;
     } pending_size;
 
+    /* While resizing, how much bigger the content was than the mouse's position on the screen when it was grabbed */
+    struct {
+        int width;
+        int height;
+    } resize_from;
+
     struct pcb* owner;
     spinlock_t spinlock;
 
@@ -223,6 +234,18 @@ static inline int gfx_window_frame_width(const struct window* w)
 static inline int gfx_window_frame_height(const struct window* w)
 {
     return HAS_FLAG(w->flags, GFX_HIDE_HEADER) ? 0 : GFX_WINDOW_TITLE_HEIGHT + GFX_WINDOW_BORDER;
+}
+
+/* Whether the window's corner can be dragged to resize it, and shows the grip */
+static inline bool_t gfx_window_has_grip(const struct window* w)
+{
+    return w->is_resizable && !HAS_FLAG(w->flags, GFX_HIDE_HEADER) && !w->is_maximized.state && !w->is_fullscreen;
+}
+
+/* How many of the content's last column's and row's pixels the grip covers, 0 without one */
+static inline int gfx_window_grip_inner(const struct window* w)
+{
+    return gfx_window_has_grip(w) ? GFX_WINDOW_GRIP_SIZE - 2*GFX_WINDOW_BORDER + 1 : 0;
 }
 
 void gfx_draw_window(uint8_t* buffer, struct window* window);

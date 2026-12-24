@@ -156,6 +156,40 @@ static void gfx_draw_window_title(uint8_t* buffer, struct window* window, color_
     vesa_write_str(buffer, x + GFX_WINDOW_TITLE_PADDING, window->y + (GFX_WINDOW_TITLE_HEIGHT - 8)/2, title, text);
 }
 
+/* Whether x, y on the screen is on the window's grip */
+static bool_t gfx_window_over_grip(struct window* window, int x, int y)
+{
+    int from_right = window->x + window->width - 1 - x, from_bottom = window->y + window->height - 1 - y;
+    return gfx_window_has_grip(window) && from_right >= 0 && from_bottom >= 0 && from_right + from_bottom <= GFX_WINDOW_GRIP_SIZE;
+}
+
+/**
+ * Draws the grip over the corner of the frame and the content: the frame's face, with three slanted lines, and Ink where
+ * it meets the content, which joins the Ink around it. Pixels are counted from the window's right and bottom sides, so
+ * their sum is the same along a slanted line. The frame's outer two lines are left as they are.
+ */
+static void gfx_draw_window_grip(uint8_t* buffer, struct window* window, color_t face, color_t light, color_t shadow)
+{
+    int right = window->x + window->width - 1, bottom = window->y + window->height - 1;
+
+    for (int row = 2; row <= GFX_WINDOW_GRIP_SIZE; row++){
+        for (int column = 2; column + row <= GFX_WINDOW_GRIP_SIZE; column++){
+            int sum = column + row;
+            color_t color = face;
+            if(sum == GFX_WINDOW_GRIP_SIZE){
+                /* Its ends would cross the border */
+                if(row < GFX_WINDOW_BORDER-1 || column < GFX_WINDOW_BORDER-1) continue;
+                color = COLOR_INK;
+            } else if(sum == GFX_WINDOW_GRIP_SIZE-4 || sum == GFX_WINDOW_GRIP_SIZE-8 || sum == GFX_WINDOW_GRIP_SIZE-12){
+                color = shadow;
+            } else if(sum == GFX_WINDOW_GRIP_SIZE-5 || sum == GFX_WINDOW_GRIP_SIZE-9 || sum == GFX_WINDOW_GRIP_SIZE-13){
+                color = light;
+            }
+            vesa_line_horizontal(buffer, right-column, bottom-row, 1, color);
+        }
+    }
+}
+
 /**
  * The rectangle of the screen gfx_draw_window can draw the window into: its frame and content, or only its outline while
  * it's moved or resized. Clipped to the screen. It's never smaller than what's drawn, since the window server redraws
@@ -304,6 +338,10 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         vesa_line_vertical(buffer, left, top, window->height, border_dark);
         vesa_line_vertical(buffer, right, top, window->height, border_dark);
         vesa_line_horizontal(buffer, left, bottom, window->width, border_dark);
+
+        if(gfx_window_has_grip(window)){
+            gfx_draw_window_grip(buffer, window, theme->window.background, border_light, background_color);
+        }
     }
 
     gfx_draw_window_button(buffer, window, GFX_WINDOW_MAXIMIZE_BUTTON, window->is_maximized.state ? restore_symbol : maximize_symbol);
@@ -530,8 +568,9 @@ static void gfx_default_hover(struct window* window, int x, int y)
      * small kernel heap, so gfx_default_mouse_up resizes it once, on release.
      */
     if(window->resize && window->is_resizable){
-        int width = x - window->x - gfx_window_inner_left(window);
-        int height = y - window->y - gfx_window_inner_top(window);
+        /* By as much as the mouse has moved since it grabbed the corner, so a click that doesn't move changes nothing (#222) */
+        int width = x + window->resize_from.width;
+        int height = y + window->resize_from.height;
         gfx_window_clamp_size(window, &width, &height);
         if(width > 0 && height > 0){
             window->pending_size.width = width;
@@ -558,13 +597,15 @@ static void gfx_default_mouse_down(struct window* window, int x, int y)
         window->is_moving.y = y - window->y;
     }
 
-    if(x >= window->x+window->width-GFX_WINDOW_BORDER && y >= window->y+window->height-GFX_WINDOW_BORDER && window->is_resizable){
+    if(gfx_window_over_grip(window, x, y)){
         dbgprintf("Clicked resize\n");
         window->resize = 1;
 
         /* Until the cursor moves, the outline shows the current size */
         window->pending_size.width = window->inner_width;
         window->pending_size.height = window->inner_height;
+        window->resize_from.width = window->inner_width - x;
+        window->resize_from.height = window->inner_height - y;
     }
 }
 
@@ -722,6 +763,8 @@ struct window* gfx_new_window(int width, int height, window_flag_t flags)
     w->next_free = NULL;
     w->pending_size.width = 0;
     w->pending_size.height = 0;
+    w->resize_from.width = 0;
+    w->resize_from.height = 0;
     
     w->events.head = 0;
     w->events.tail = 0;

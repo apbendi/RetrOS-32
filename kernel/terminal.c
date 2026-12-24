@@ -1040,7 +1040,8 @@ static void __terminal_update_view(struct terminal* term, struct window* screen)
 		term->view_top = -1;
 	}
 
-	scrollbar_place(&term->bar, screen->inner_width - SCROLLBAR_WIDTH, 0, screen->inner_height);
+	/* Above the window's grip, which covers the corner */
+	scrollbar_place(&term->bar, screen->inner_width - SCROLLBAR_WIDTH, 0, screen->inner_height - gfx_window_grip_inner(screen));
 	scrollbar_set(&term->bar, total, rows, term->view_top >= 0 ? term->view_row : last);
 }
 

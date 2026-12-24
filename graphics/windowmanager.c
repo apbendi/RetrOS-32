@@ -497,8 +497,8 @@ static int wm_default_mouse_event(struct windowmanager* wm, int x, int y, char f
             }
             pressed->ops->mouseup(pressed, x, y);
 
-            /* Send mouse event to all windows that are not hidden */
-            if(pressed == window && !HAS_FLAG(pressed->flags, GFX_IS_HIDDEN)){
+            /* And only a click for the window's owner if the press was on its content, not the title bar or the grip */
+            if(pressed == window && dragging && !HAS_FLAG(pressed->flags, GFX_IS_HIDDEN)){
                 struct gfx_event e = {
                     .data = x2,
                     .data2 = y2,
