@@ -5,7 +5,7 @@
  * Raised and sunken parts, as Windows 95 drew them: the Editor's header bar and buttons, and scroll bars
  * (lib/scrollbar.h). They're drawn through a fill function, so apps and the kernel share them: apps fill with
  * gfx_draw_rectangle (gfx_draw_bevel, scrollbar_draw in lib/graphics.c), and the kernel fills a window of its own, as
- * the Terminal does its scroll bar.
+ * the Terminal does its scroll bar, and the taskbar its Start button.
  */
 
 #ifdef __cplusplus

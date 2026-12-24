@@ -26,6 +26,7 @@
 #include <gfx/icons.h>
 #include <scheduler.h>
 #include <msgbox.h>
+#include <lib/bevel.h>
 
 /* The Start button, its icon included, as it's drawn. It also takes clicks from there to the screen's corner. */
 #define TASKBAR_START_X 4
@@ -207,6 +208,13 @@ static void taskbar_mouse_event(struct window* w, int x, int y)
     }
 }
 
+/* The fill function for lib/bevel.h, which draws the Start button as the Editor's buttons are */
+static void taskbar_fill(void* context, int x, int y, int width, int height, unsigned char color)
+{
+    struct window* w = context;
+    w->draw->rect(w, x, y, width, height, color);
+}
+
 /**
  * @brief taskbar is the main taskbar thread
  */
@@ -235,7 +243,7 @@ static void __kthread_entry taskbar(void)
 
     /* The Start button, with its icon and name on its face */
     int start_y = bar_y + TASKBAR_START_Y;
-    gfx_button(TASKBAR_START_X, start_y, TASKBAR_START_WIDTH, TASKBAR_START_HEIGHT, "");
+    bevel_paint(&taskbar_fill, w, TASKBAR_START_X, start_y, TASKBAR_START_WIDTH, TASKBAR_START_HEIGHT, false);
     w->draw->text(w, TASKBAR_START_X + TASKBAR_NAME_X, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8), "Start", COLOR_INK);
     w->draw->image(w, TASKBAR_START_X + TASKBAR_ICON_X, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, TASKBAR_ICON_SIZE), icon_get("menu_16"));
 
