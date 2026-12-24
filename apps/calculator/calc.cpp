@@ -35,7 +35,7 @@ public:
 
     void drawUI() {
         // Draw keypad
-        drawRect(0, 0, WIDTH, HEIGHT, COLOR_WHITE);
+        drawRect(0, 0, WIDTH, HEIGHT, COLOR_FACE);
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 drawContouredRect(j * BUTTON_WIDTH, (2 - i) * BUTTON_HEIGHT + 50, BUTTON_WIDTH, BUTTON_HEIGHT);

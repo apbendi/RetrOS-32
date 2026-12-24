@@ -16,8 +16,8 @@
 extern float sin_60[60];
 extern float cos_60[60];
 
-#define BACKGROUND_COLOR COLOR_VGA_LIGHTEST_GRAY
-#define EDGE_COLOR COLOR_VGA_DARKEST_GRAY
+#define BACKGROUND_COLOR COLOR_PAPER
+#define EDGE_COLOR COLOR_INK
 #define FRAME_DELAY_MS 50
 
 /* The libc tables are offset by 90 degrees: cos_60[i] is sin(6i degrees), and sin_60[i] is -cos(6i degrees) */

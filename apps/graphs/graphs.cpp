@@ -46,38 +46,38 @@ public:
     }
 
     void drawGraph() {
-        drawRect(0, 0, width, height, 28);
+        drawRect(0, 0, width, height, COLOR_FACE);
         
         /* Draw the rectangle for the graph */
-        drawContouredRect(GRAPH_OFFSET_X, GRAPH_OFFSET_Y, GRAPH_WIDTH, GRAPH_HEIGHT);
+        drawContouredBox(GRAPH_OFFSET_X, GRAPH_OFFSET_Y, GRAPH_WIDTH, GRAPH_HEIGHT, COLOR_PAPER);
 
         /* Draw grid lines */
         for (int i = GRAPH_OFFSET_X + GRID_SPACING; i < GRAPH_OFFSET_X + GRAPH_HEIGHT; i += GRID_SPACING) {
-            drawLine(GRAPH_OFFSET_Y, i, GRAPH_OFFSET_Y + GRAPH_WIDTH, i, COLOR_VGA_LIGHT_GRAY);
-            //drawFormatText(i, ORIGIN_Y + 5, COLOR_VGA_DARKEST_GRAY, "%d", i - ORIGIN_X);
+            drawLine(GRAPH_OFFSET_Y, i, GRAPH_OFFSET_Y + GRAPH_WIDTH, i, COLOR_FACE_TRACK);
+            //drawFormatText(i, ORIGIN_Y + 5, COLOR_INK, "%d", i - ORIGIN_X);
         }
         for (int i = GRAPH_OFFSET_Y + GRID_SPACING; i < GRAPH_OFFSET_Y + GRAPH_WIDTH; i += GRID_SPACING) {
-           drawLine(i, GRAPH_OFFSET_X, i, GRAPH_OFFSET_X + GRAPH_HEIGHT, COLOR_VGA_LIGHT_GRAY);
-           //drawFormatText(ORIGIN_X - 25, i, COLOR_VGA_DARKEST_GRAY, "%d", ORIGIN_Y - i);
+           drawLine(i, GRAPH_OFFSET_X, i, GRAPH_OFFSET_X + GRAPH_HEIGHT, COLOR_FACE_TRACK);
+           //drawFormatText(ORIGIN_X - 25, i, COLOR_INK, "%d", ORIGIN_Y - i);
         }
 
         /* Draw X and Y axis inside the rectangle */
-        drawLine(ORIGIN_Y, GRAPH_OFFSET_X, ORIGIN_Y, GRAPH_OFFSET_X + GRAPH_HEIGHT, COLOR_VGA_DARKEST_GRAY);
-        drawLine(GRAPH_OFFSET_Y, ORIGIN_X, GRAPH_OFFSET_Y + GRAPH_WIDTH, ORIGIN_X, COLOR_VGA_DARKEST_GRAY);
+        drawLine(ORIGIN_Y, GRAPH_OFFSET_X, ORIGIN_Y, GRAPH_OFFSET_X + GRAPH_HEIGHT, COLOR_INK);
+        drawLine(GRAPH_OFFSET_Y, ORIGIN_X, GRAPH_OFFSET_Y + GRAPH_WIDTH, ORIGIN_X, COLOR_INK);
 
         /* Axis labels */
-        drawText(GRAPH_OFFSET_X + GRAPH_HEIGHT + 5, ORIGIN_Y, "X", COLOR_VGA_DARKEST_GRAY);
-        drawText(ORIGIN_X - 10, GRAPH_OFFSET_Y - 20, "Y", COLOR_VGA_DARKEST_GRAY);
+        drawText(GRAPH_OFFSET_X + GRAPH_HEIGHT + 5, ORIGIN_Y, "X", COLOR_INK);
+        drawText(ORIGIN_X - 10, GRAPH_OFFSET_Y - 20, "Y", COLOR_INK);
 
         /* Draw sine wave inside the rectangle */
         for (int x = 0; x < GRAPH_WIDTH; x++) {
             float radianValue = (float)x * 2 * PI / GRAPH_WIDTH - PI;
             int y = ORIGIN_Y - (int)(100 * approx_sin(radianValue));
-            drawPixel(GRAPH_OFFSET_X + x, y, COLOR_VGA_LIGHT_BLUE);
+            drawPixel(GRAPH_OFFSET_X + x, y, COLOR_DESKTOP_BLUE);
         }
 
         /* Display the formula under the graph rectangle */
-        drawText(GRAPH_OFFSET_X, GRAPH_OFFSET_Y + GRAPH_HEIGHT + 20, "y = sin(x)", COLOR_VGA_DARKEST_GRAY);
+        drawText(GRAPH_OFFSET_X, GRAPH_OFFSET_Y + GRAPH_HEIGHT + 20, "y = sin(x)", COLOR_INK);
     }
 
     void setSize(int width, int height) {
