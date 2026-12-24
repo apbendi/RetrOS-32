@@ -27,15 +27,21 @@
 #include <scheduler.h>
 #include <msgbox.h>
 
-#define TASKBAR_HEIGHT 20
+/* The bar's rows, its edge included */
+#define TASKBAR_HEIGHT 22
 
-#define TASKBAR_MAX_OPTIONS 15
-#define TASKBAR_OPTIONS_HEIGHT 16
-#define TASKBAR_OPTIONS_HEIGHT_TOTAL TASKBAR_OPTIONS_HEIGHT * TASKBAR_MAX_OPTIONS
-#define TASKBAR_MAX_HEADERS 5
+/* The Start button, its icon included: where it's drawn, and where it takes clicks */
+#define TASKBAR_START_X 4
+#define TASKBAR_START_Y 2
+#define TASKBAR_START_WIDTH 86
+#define TASKBAR_START_HEIGHT 16
 
-#define TASKBAR_EXT_OPT_WIDTH 100
-#define TASKBAR_EXT_OPT_HEIGHT 170
+#define TASKBAR_MENU_X TASKBAR_START_X
+#define TASKBAR_MENU_WIDTH 100
+#define TASKBAR_MENU_PADDING 4
+#define TASKBAR_ITEM_HEIGHT 16
+/* The space a divider takes above its item */
+#define TASKBAR_DIVIDER_HEIGHT 6
 
 /* prototypes to callbacks */
 static void __callback taskbar_terminal();
@@ -52,264 +58,148 @@ static void __callback taskbar_about();
 static void __callback taskbar_readme();
 static void __callback taskbar_reboot();
 static void __callback taskbar_shutdown();
-static void __callback taskbar_workspaces();
 
 /* prototype to taskbar thread */
 static void __kthread_entry taskbar(void);
 
-/* taskbar options */
-struct taskbar_option {
-    char name[50];
+/* An item in the Start menu */
+struct taskbar_item {
+    const char* name;
     /* An image in ICONS_DIR */
     const char* icon;
     void (*callback)(void);
+    /* Whether there's a divider above it */
+    bool_t divided;
 };
 
-/* taskbar header */
-struct taskbar_header {
-    char name[50];
-    /* An image in ICONS_DIR */
-    const char* icon;
-    int x, y, w, h;
-    bool_t extended;
-    struct taskbar_option options[TASKBAR_MAX_OPTIONS];
+static const struct taskbar_item taskbar_items[] = {
+    { .name = "Terminal",  .icon = "terminal_16", .callback = &taskbar_terminal },
+    { .name = "Finder",    .icon = "finder_16",   .callback = &taskbar_finder },
+    { .name = "SysInfo",   .icon = "desktop_16",  .callback = &taskbar_sysinf },
+    { .name = "Editor",    .icon = "editor_16",   .callback = &taskbar_editor },
+    { .name = "Cube",      .icon = "bin_16",      .callback = &taskbar_cube },
+    { .name = "Colors",    .icon = "bin_16",      .callback = &taskbar_colors },
+    { .name = "Clock",     .icon = "clock_16",    .callback = &taskbar_clock },
+    { .name = "Calc",      .icon = "calc_16",     .callback = &taskbar_bg_calc },
+    { .name = "Users",     .icon = "bin_16",      .callback = &taskbar_users },
+    { .name = "Wolfstein", .icon = "bin_16",      .callback = &taskbar_wolfstein },
+    { .name = "Readme",    .icon = "desktop_16",  .callback = &taskbar_readme, .divided = true },
+    { .name = "About",     .icon = "desktop_16",  .callback = &taskbar_about },
+    { .name = "Reboot",    .icon = "desktop_16",  .callback = &taskbar_reboot, .divided = true },
+    { .name = "Shutdown",  .icon = "desktop_16",  .callback = &taskbar_shutdown },
 };
+#define TASKBAR_ITEMS ((int)(sizeof(taskbar_items) / sizeof(taskbar_items[0])))
 
-/* taskbar options config */
-struct taskbar_options {
-    struct taskbar_header headers[TASKBAR_MAX_HEADERS];
-} default_taskbar = {
-    .headers = {
-        {
-            .x = 4,
-            .y = 2,
-            .w = 86,
-            .h = 16,
-            .name = "Start",
-            .icon = "menu_16",
-            .options = {
-                {
-                    .icon = "terminal_16",
-                    .name = "Terminal",
-                    .callback = &taskbar_terminal
-                },
-                {
-                    .icon = "finder_16",
-                    .name = "Finder",
-                    .callback = &taskbar_finder
-                },
-                {
-                    .icon = "desktop_16",
-                    .name = "SysInfo",
-                    .callback = &taskbar_sysinf
-                },
-                {
-                    .icon = "editor_16",
-                    .name = "Editor",
-                    .callback = &taskbar_editor
-                },
-                {
-                    .icon = "bin_16",
-                    .name = "Cube",
-                    .callback = &taskbar_cube
-                },
-                {
-                    .icon = "bin_16",
-                    .name = "Colors",
-                    .callback = &taskbar_colors
-                },
-                {
-                    .icon = "clock_16",
-                    .name = "Clock",
-                    .callback = &taskbar_clock
-                },
-                {
-                    .icon = "calc_16",
-                    .name = "Calc",
-                    .callback = &taskbar_bg_calc
-                },
-                {
-                    .icon = "bin_16",
-                    .name = "Users",
-                    .callback = &taskbar_users
-                },
-                {
-                    .icon = "bin_16",
-                    .name = "Wolfstein",
-                    .callback = &taskbar_wolfstein
-                }
-            
-            }
-        },
-        {
-            .x = 90,
-            .y = 2,
-            .w = 95,
-            .h = 16,
-            .icon = "desktop_16",
-            .name = "RetrOS",
-            .options = {
-                {
-                    .icon = "desktop_16",
-                    .name = "Reboot",
-                    .callback = &taskbar_reboot
-                },
-                {
-                    .icon = "desktop_16",
-                    .name = "Shutdown",
-                    .callback = &taskbar_shutdown
-                },
-            }
-        },
-        {
-            .x = 185,
-            .y = 2,
-            .w = 60,
-            .h = 16,
-            .icon = "bin_16",
-            .name = "Help",
-            .options = {
-                {
-                    .icon = "desktop_16",
-                    .name = "About",
-                    .callback = &taskbar_about
-                },
-                {
-                    .icon = "desktop_16",
-                    .name = "Readme",
-                    .callback = &taskbar_readme
-                },
-                {
-                    .icon = "desktop_16",
-                    .name = "Workspace",
-                    .callback = &taskbar_workspaces
-                },
-
-                {
-                    .icon = "desktop_16",
-                    .name = "Reboot",
-                    .callback = &taskbar_reboot
-                },
-                {
-                    .icon = "desktop_16",
-                    .name = "Shutdown",
-                    .callback = &taskbar_shutdown
-                }, 
-            }
-        },
-    }
-};
+static bool_t taskbar_menu_open = false;
 
 /**
- * @brief taskbar_hdr_event handles mouse events for a header
- * Draws the extended options if the mouse has clicked on the header
- * @param w window
- * @param header header
- * @param x x position of mouse
- * @param y y position of mouse
+ * Where everything is in the taskbar's window, which holds the bar and room for the open menu. Drawing, clicks and
+ * erasing all use these, so they can't disagree.
  */
-static void taskbar_hdr_event(struct window* w, struct taskbar_header* header, int x, int y)
+
+/* An item's top, from the menu's. For TASKBAR_ITEMS, where the last item ends. */
+static int taskbar_item_offset(int item)
 {
-    /* check if mouse event is inside a header */
-    if(gfx_point_in_rectangle(header->x,header->y, header->x + header->w, header->y + header->h, x, y)){
-        /* draw header */
-        dbgprintf("Clicked header %s\n", header->name);
-
-        w->draw->rect(w, header->x, header->y+20, TASKBAR_EXT_OPT_WIDTH, TASKBAR_EXT_OPT_HEIGHT, COLOR_FACE);
-
-        w->draw->rect(w, header->x, header->y+20, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_FACE);
-        /* bottom */
-        w->draw->rect(w, header->x, header->y+21+TASKBAR_EXT_OPT_HEIGHT-2, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_INK);
-        w->draw->rect(w, header->x, header->y+20+TASKBAR_EXT_OPT_HEIGHT-2, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_FACE_SHADOW);
-
-        w->draw->rect(w, header->x, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_INK);
-        w->draw->rect(w, header->x+1, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT-1, COLOR_FACE);
-
-        w->draw->rect(w, header->x+TASKBAR_EXT_OPT_WIDTH-1, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_INK);
-        w->draw->rect(w, header->x+TASKBAR_EXT_OPT_WIDTH-2, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_FACE_SHADOW);
-        
-        header->extended = true;
-
-        /* draw options */
-        for (int j = 0; j < TASKBAR_MAX_OPTIONS; j++){
-            if(header->options[j].name[0] == 0) break;
-
-            w->draw->box(w, header->x+4, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 4, TASKBAR_EXT_OPT_WIDTH-8, 16, COLOR_FACE);
-
-            if(header->options[j].icon != NULL){
-                w->draw->image(w, header->x+4, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 4,
-                    icon_get(header->options[j].icon));
-            }
-            w->draw->text(w, header->x+24, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 8, header->options[j].name, COLOR_INK);
-        }
+    int y = TASKBAR_MENU_PADDING;
+    for (int i = 0; i < TASKBAR_ITEMS && i <= item; i++){
+        if(taskbar_items[i].divided) y += TASKBAR_DIVIDER_HEIGHT;
+        if(i < item) y += TASKBAR_ITEM_HEIGHT;
     }
+    return y;
 }
 
-/**
- * @brief taskbar_hdr_opt_event handles mouse events for a header's options
- * @param w window
- * @param header header
- * @param x x position of mouse
- * @param y y position of mouse
- */
-static void taskbar_hdr_opt_event(struct window* w, struct taskbar_header* header, int x, int y)
+static int taskbar_menu_height(void)
 {
-    for (int j = 0; j < TASKBAR_MAX_OPTIONS; j++){
-        if(header->options[j].name[0] == '\0') break;
-        
-        if(gfx_point_in_rectangle(
-                header->x+4, /* x, 4 padding */
-                header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 4, /* y, 18 offset from header */
-                header->x+4 + TASKBAR_EXT_OPT_WIDTH, /* width */
-                header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 4 + 16, /* height */
-                x, y) /* mouse position */
-            ){
-            dbgprintf("Clicked option %s\n", header->options[j].name);
+    return taskbar_item_offset(TASKBAR_ITEMS) + TASKBAR_MENU_PADDING;
+}
 
-            
-            if(header->options[j].callback != NULL){
-                header->options[j].callback();
-            }
-            return;
-        }
+/* The bar's top row in the window */
+static int taskbar_bar_y(void)
+{
+    return 0;
+}
+
+/* The menu's top row in the window */
+static int taskbar_menu_y(void)
+{
+    return taskbar_bar_y() + TASKBAR_HEIGHT;
+}
+
+/* The item at x, y in the window while the menu is open, or -1 */
+static int taskbar_item_at(int x, int y)
+{
+    int left = TASKBAR_MENU_X + TASKBAR_MENU_PADDING;
+    if(x < left || x >= TASKBAR_MENU_X + TASKBAR_MENU_WIDTH - TASKBAR_MENU_PADDING) return -1;
+
+    for (int i = 0; i < TASKBAR_ITEMS; i++){
+        int top = taskbar_menu_y() + taskbar_item_offset(i);
+        if(y >= top && y < top + TASKBAR_ITEM_HEIGHT) return i;
     }
+    return -1;
+}
+
+static bool_t taskbar_over_start(int x, int y)
+{
+    int top = taskbar_bar_y() + TASKBAR_START_Y;
+    return x >= TASKBAR_START_X && x < TASKBAR_START_X + TASKBAR_START_WIDTH && y >= top && y < top + TASKBAR_START_HEIGHT;
+}
+
+static void taskbar_open_menu(struct window* w)
+{
+    int x = TASKBAR_MENU_X, y = taskbar_menu_y();
+    int width = TASKBAR_MENU_WIDTH, height = taskbar_menu_height();
+
+    w->draw->rect(w, x, y, width, height, COLOR_FACE);
+    /* Its edges: Ink around it, with a shadow inside the right and bottom ones */
+    w->draw->rect(w, x+width-2, y, 1, height, COLOR_FACE_SHADOW);
+    w->draw->rect(w, x, y+height-2, width, 1, COLOR_FACE_SHADOW);
+    w->draw->rect(w, x, y, 1, height, COLOR_INK);
+    w->draw->rect(w, x+width-1, y, 1, height, COLOR_INK);
+    w->draw->rect(w, x, y+height-1, width, 1, COLOR_INK);
+
+    for (int i = 0; i < TASKBAR_ITEMS; i++){
+        int left = x + TASKBAR_MENU_PADDING, top = y + taskbar_item_offset(i);
+        int item_width = width - 2*TASKBAR_MENU_PADDING;
+
+        if(taskbar_items[i].divided){
+            w->draw->rect(w, left, top - TASKBAR_DIVIDER_HEIGHT/2 - 1, item_width, 1, COLOR_FACE_SHADOW);
+            w->draw->rect(w, left, top - TASKBAR_DIVIDER_HEIGHT/2, item_width, 1, COLOR_FACE_LIGHT);
+        }
+        w->draw->box(w, left, top, item_width, TASKBAR_ITEM_HEIGHT, COLOR_FACE);
+        w->draw->image(w, left, top, icon_get(taskbar_items[i].icon));
+        w->draw->text(w, left + 20, top + 4, taskbar_items[i].name, COLOR_INK);
+    }
+
+    taskbar_menu_open = true;
+}
+
+static void taskbar_close_menu(struct window* w)
+{
+    w->draw->rect(w, TASKBAR_MENU_X, taskbar_menu_y(), TASKBAR_MENU_WIDTH, taskbar_menu_height(), COLOR_TRANSPARENT);
+    taskbar_menu_open = false;
 }
 
 /**
  * @brief taskbar_mouse_event handles a click on the taskbar
- * Closes any open menu, running the option clicked, then opens the menu of the header clicked
+ * Closes the menu if it's open, running the item clicked, and opens it if the click was on the Start button
  * @param w window
  * @param x x position of mouse
  * @param y y position of mouse
  */
 static void taskbar_mouse_event(struct window* w, int x, int y)
 {
-    /* check if mouse event is inside a header */
-    for (int i = 0; i < TASKBAR_MAX_HEADERS; i++){
-        if(default_taskbar.headers[i].name[0] == 0) continue;
-        /* clear all extended options*/
-        if(default_taskbar.headers[i].extended){
-            taskbar_hdr_opt_event(w, &default_taskbar.headers[i], x, y);
-            default_taskbar.headers[i].extended = false;
-            w->draw->rect(w,
-                default_taskbar.headers[i].x,
-                default_taskbar.headers[i].y+20,
-                TASKBAR_EXT_OPT_WIDTH, 
-                TASKBAR_EXT_OPT_HEIGHT,
-                COLOR_TRANSPARENT
-            );
+    if(taskbar_menu_open){
+        int item = taskbar_item_at(x, y);
+        taskbar_close_menu(w);
+        if(item >= 0){
+            dbgprintf("Clicked option %s\n", taskbar_items[item].name);
+            taskbar_items[item].callback();
+            return;
         }
     }
 
-    for (int i = 0; i < TASKBAR_MAX_HEADERS; i++){
-        /* continue for empty headers */
-        if(default_taskbar.headers[i].name[0] == '\0') continue;
-        /* I have no idea why this needs to be here... :/ */
-        if(default_taskbar.headers[i].extended){
-            taskbar_hdr_opt_event(w, &default_taskbar.headers[i], x, y);
-        }
-
-        taskbar_hdr_event(w, &default_taskbar.headers[i], x, y);
+    if(taskbar_over_start(x, y)){
+        taskbar_open_menu(w);
     }
 }
 
@@ -318,16 +208,13 @@ static void taskbar_mouse_event(struct window* w, int x, int y)
  */
 static void __kthread_entry taskbar(void)
 {
-    struct window* w = gfx_new_window(vbe_info->width, 200, GFX_IS_IMMUATABLE | GFX_HIDE_HEADER | GFX_HIDE_BORDER | GFX_IS_TRANSPARENT);
+    struct window* w = gfx_new_window(vbe_info->width, TASKBAR_HEIGHT + taskbar_menu_height(), GFX_IS_IMMUATABLE | GFX_HIDE_HEADER | GFX_HIDE_BORDER | GFX_IS_TRANSPARENT);
     if(w == NULL){
         warningf("Failed to create window for taskbar");
         return;
     }
 
     w->ops->move(w, 0, 0);
-    w->draw->rect(w, 0, TASKBAR_HEIGHT+1, vbe_info->width, 1, COLOR_INK);
-    w->draw->rect(w, 0, 0, vbe_info->width, 2, 0xf);
-
     struct time time;
     struct gfx_event event;
     /* The longest the clock text can be, in any of the [time] formats in sysutil/default.cfg */
@@ -335,22 +222,18 @@ static void __kthread_entry taskbar(void)
     /* Text wraps to the left edge within 10 px of the right one, so keep the clock's last character out of there */
     int timedate_x = w->inner_width - (timedate_length*8) - 8;
 
-    w->draw->rect(w, 0, 1, vbe_info->width, TASKBAR_HEIGHT, COLOR_FACE);
-    w->draw->rect(w, 0, 0, vbe_info->width, 2, COLOR_FACE);
-    w->draw->rect(w, 0, TASKBAR_HEIGHT, vbe_info->width, 1, COLOR_FACE_SHADOW);
-    w->draw->rect(w, 0, TASKBAR_HEIGHT+1, vbe_info->width, 1, COLOR_INK);
+    /* The bar, with a shadow and an Ink line along its bottom */
+    int bar_y = taskbar_bar_y();
+    w->draw->rect(w, 0, bar_y, vbe_info->width, TASKBAR_HEIGHT, COLOR_FACE);
+    w->draw->rect(w, 0, bar_y+TASKBAR_HEIGHT-2, vbe_info->width, 1, COLOR_FACE_SHADOW);
+    w->draw->rect(w, 0, bar_y+TASKBAR_HEIGHT-1, vbe_info->width, 1, COLOR_INK);
 
-    /* print text for all headers */
-    for (int i = 0; i < TASKBAR_MAX_HEADERS; i++){
-        if(default_taskbar.headers[i].name[0] == 0) continue;
-        gfx_button(default_taskbar.headers[i].x + 20, default_taskbar.headers[i].y, default_taskbar.headers[i].w + 16, default_taskbar.headers[i].h, default_taskbar.headers[i].name);
-        if(default_taskbar.headers[i].icon != NULL){
-            w->draw->image(w, default_taskbar.headers[i].x+4, default_taskbar.headers[i].y,
-                icon_get(default_taskbar.headers[i].icon));
-        }
-    }
-    
-    w->draw->image(w, timedate_x - 20, 2, icon_get("wlan_16"));
+    /* The Start button: its icon, then its name on the button's face */
+    int start_y = bar_y + TASKBAR_START_Y;
+    gfx_button(TASKBAR_START_X + 20, start_y, TASKBAR_START_WIDTH - 20, TASKBAR_START_HEIGHT, "Start");
+    w->draw->image(w, TASKBAR_START_X + 4, start_y, icon_get("menu_16"));
+
+    w->draw->image(w, timedate_x - 20, bar_y + 2, icon_get("wlan_16"));
 
     /* Minute of the last clock redraw, -1 to draw right away */
     int last_minute = -1;
@@ -377,8 +260,8 @@ static void __kthread_entry taskbar(void)
             time_format_time(time_text, sizeof(time_text), &time, false);
             time_format_date(date_text, sizeof(date_text), &time, TIME_DATE_LONG);
 
-            w->draw->rect(w, timedate_x, 5, timedate_length*8, 10, COLOR_FACE);
-            w->draw->textf(w, timedate_x, 5, COLOR_INK, "%s %s", time_text, date_text);
+            w->draw->rect(w, timedate_x, bar_y + 5, timedate_length*8, 10, COLOR_FACE);
+            w->draw->textf(w, timedate_x, bar_y + 5, COLOR_INK, "%s %s", time_text, date_text);
             changed = true;
         }
 
@@ -484,11 +367,6 @@ static void __callback taskbar_about()
 static void __callback taskbar_readme()
 {
     start("readme", 0, NULL);
-}
-
-static void __callback taskbar_workspaces()
-{
-    start("workspaces", 0, NULL);
 }
 
 static void __callback __reboot(int opt)

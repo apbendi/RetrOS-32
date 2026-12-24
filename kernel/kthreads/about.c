@@ -102,6 +102,10 @@ static const char* readme_text[] = {
     "kernel threads or shell",
     "commands as threads.",
     " ",
+    "Workspaces: Alt+1 to Alt+4",
+    "switch between 4 desktops,",
+    "each with its own windows.",
+    " ",
     "The C compiler is TinyCC,",
     "in /bin/tcc.o. To compile:",
     "exec /bin/tcc.o x.c -o x",
@@ -178,35 +182,6 @@ void __kthread_entry display_note(const char* title, const char** text_array, in
         }
     }
 }
-
-static const char* workspaces_text[] = {
-    "Workspace readme.\n",
-    " ",
-    "Workspaces represent virtual",
-    "desktops that you can switch",
-    "between. Each workspace has",
-    "its own set of windows and",
-    "applications. You can switch",
-    "between workspaces with",
-    "Alt+1 to Alt+4.",
-    " ",
-    "You can see the current",
-    "workspace number in the",
-    "bottom left corner of the",
-    "screen.",
-    " ",
-    "Processes in the background",
-    "will continue to run even",
-    "when you switch workspaces.",
-    "There are 4 workspaces",
-    "available.",
-};
-
-void __kthread_entry workspaces(int argc, char* argv[])
-{
-    display_note("Workspaces", workspaces_text, sizeof(workspaces_text) / sizeof(workspaces_text[0]));
-}
-EXPORT_KTHREAD(workspaces);
 
 void __kthread_entry readme(int argc, char* argv[])
 {

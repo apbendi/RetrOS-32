@@ -76,7 +76,7 @@ $Q stop
   | What | X, Y |
   |---|---|
   | Start | 30, 9 |
-  | Start menu items | x 50; y 33 Terminal, 49 Finder, 65 SysInfo, 81 Editor, 97 Cube, 113 Colors, 129 Clock, 145 Calc, 161 Users, 177 Wolfstein |
+  | Start menu items | x 50; y 33 Terminal, 49 Finder, 65 SysInfo, 81 Editor, 97 Cube, 113 Colors, 129 Clock, 145 Calc, 161 Users, 177 Wolfstein, 199 Readme, 215 About, 237 Reboot, 253 Shutdown |
 
   For windows, use `windows`: it prints each window's rectangle and a point to click.
   - `x`, `y`, `w` and `h` are the window's outer rectangle. Its title bar starts 4 px above `y` and is 12 px tall.

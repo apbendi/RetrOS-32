@@ -64,7 +64,6 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 | `kernel/kthreads/login.c` | The welcome window's title and text, and the virtual disk's label |
 | `kernel/kthreads/about.c` | The readme's text |
 | `kernel/kthreads/shell.c` | `about_text`, and the text-mode banner |
-| `kernel/kthreads/taskbar.c` | The RetrOS menu's name |
 | `kernel/cmds.c` | The `about` command's ASCII art |
 | `kernel/kernel.c` | The text-mode greeting |
 | `boot/bootloader.s` | The bootloader's banners |
