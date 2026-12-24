@@ -51,6 +51,10 @@ enum grays {
 #define COLOR_SKY 245
 #define COLOR_SELECTION COLOR_SKY
 
+/* Steel and Dark Steel, two more support colors, for images: the foot of the brand's monitor */
+#define COLOR_STEEL 243
+#define COLOR_STEEL_DARK 244
+
 /**
  * The interface's raised parts, like window frames, the taskbar and buttons: Case Cream, with a white light edge, and
  * two darker creams from the brand's ramp, one for a scroll bar's track and one for shadows and quiet lines

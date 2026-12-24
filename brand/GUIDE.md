@@ -314,13 +314,15 @@ The OS draws in 256 colors, each an entry in a palette it loads itself. The bran
 | Signal Red | `#E0452B` | 253 | `#DF452D` | `COLOR_SIGNAL_RED` | One small thing at a time: the Clock's second hand, a calculator's C, the panic screen's heading |
 | Screen | `#12243A` | 254 | `#102439` | `COLOR_SCREEN` | The Terminal's background |
 | Sky | `#8EC3EE` | 245 | `#8EC2EF` | `COLOR_SKY`, `COLOR_SELECTION` | Behind selected text and files |
+| Steel | `#9DB0C6` | 243 | `#9EAEC6` | `COLOR_STEEL` | The monitor's foot, in images |
+| Dark Steel | `#7A8FA8` | 244 | `#798EAA` | `COLOR_STEEL_DARK` | The line above the foot, in images |
 | Cream, a step darker | `#E2D7BC` | 246 | `#E3D7BA` | `COLOR_FACE_TRACK` | A scroll bar's track, a calculator's operator keys |
 | Cream, darker still | `#B3A482` | 247 | `#B2A682` | `COLOR_FACE_SHADOW` | Shadows and quiet lines on cream |
 
 - **Quiet text on cream,** like an inactive window's title, is entry 163, `COLOR_FACE_TEXT_QUIET`. It's a warm gray from the standard palette, `#716951`, not one of the brand's.
 - **Signal Red on Desktop Blue** is as hard to read here as anywhere. The panic screen's heading sits on a Case Cream band for that reason.
 - **Exceptions, on purpose:** the Editor's code colors and error messages, and System Information's green usage bars, use the standard palette.
-- **The other support colors,** like Deep Blue, Light Blue and Steel, have no entry. An image that uses one gets the palette's nearest color, which can be well off, so draw the OS's images in the colors above or check them on screen.
+- **The other support colors,** like Deep Blue and Light Blue, have no entry. An image that uses one gets the palette's nearest color, which can be well off, so draw the OS's images in the colors above or check them on screen.
 - **Where it's defined:** the entries are in `lib/palette.c` and the names in `include/colors.h`, from the repository's root. "Colors" in the root `AGENTS.md` says what else has to change with an entry.
 
 ## Outside the kit

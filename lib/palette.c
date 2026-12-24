@@ -45,9 +45,12 @@ const uint8_t vga_palette[256][3] = {
     {8, 16, 8}, {8, 16, 10}, {8, 16, 12}, {8, 16, 14}, {8, 16, 16}, {8, 14, 16}, {8, 12, 16}, {8, 10, 16},
     {11, 11, 16}, {12, 11, 16}, {13, 11, 16}, {15, 11, 16}, {16, 11, 16}, {16, 11, 15}, {16, 11, 13}, {16, 11, 12},
     {16, 11, 11}, {16, 12, 11}, {16, 13, 11}, {16, 15, 11}, {16, 16, 11}, {15, 16, 11}, {13, 16, 11}, {12, 16, 11},
-    {11, 16, 11}, {11, 16, 12}, {11, 16, 13}, {11, 16, 15}, {11, 16, 16},
-    /* In place of the ramp's last three colors, which nothing used: Sky, and two darker creams, for cream parts' edges */
-    {35, 48, 59}, {56, 53, 46}, {44, 41, 32},
+    {11, 16, 11}, {11, 16, 12}, {11, 16, 13},
+    /**
+     * In place of the ramp's last five colors, which nothing used: Steel and Dark Steel, Sky, and two darker creams, for
+     * cream parts' edges
+     */
+    {39, 43, 49}, {30, 35, 42}, {35, 48, 59}, {56, 53, 46}, {44, 41, 32},
     /**
      * The brand's core colors (brand/GUIDE.md), where the standard palette repeats black, each rounded to the DAC's 6
      * bits a channel: Desktop Blue, Ink, Case Cream, Paper, Sunrise Orange, Signal Red and Screen
