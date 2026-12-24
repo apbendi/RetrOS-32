@@ -302,27 +302,31 @@ Use this to judge any piece, your own or someone else's. The `ogos-brand-review`
 
 ## In the OS itself
 
-OgOs draws in RGB332 (3 bits red, 3 green, 2 blue), so the palette can't be shown exactly on its own screen. The nearest values, rounding each channel:
+The OS draws in 256 colors, each an entry in a palette it loads itself. The brand's colors have entries of their own, so they show as they should: each channel is within 2 of its hex, as close as the hardware's 6 bits a channel get. Paper is the exception: its red is 3 over, because the nearest values look green.
 
-| Color | Hex | RGB332 | Shows as |
-|---|---|---|---|
-| Desktop Blue | `#1F5F9E` | `0x2E` | `#246DAA` |
-| Ink | `#0F1B2D` | `0x05` | `#002455` |
-| Screen | `#12243A` | `0x05` | `#002455`, the same as Ink |
-| Case Cream | `#EFEADB` | `0xFB` | `#FFDBFF`, pinkish: use `0xFF`, white, instead |
-| Paper | `#F4F1E8` | `0xFF` | `#FFFFFF` |
-| Sunrise Orange | `#FF6B2C` | `0xED` | `#FF6D55` |
-| Signal Red | `#E0452B` | `0xC9` | `#DB4955` |
-| Deep Blue | `#163F6B` | `0x29` | `#244955` |
-| Light Blue | `#4F8FD0` | `0x52` | `#4992AA` |
-| Steel | `#9DB0C6` | `0x96` | `#92B6AA` |
+| Color | Hex | Entry | Shows as | Name in the code | Used for |
+|---|---|---|---|---|---|
+| Desktop Blue | `#1F5F9E` | 248 | `#205D9E` | `COLOR_DESKTOP_BLUE` | The desktop, the panic screen, Graph's line |
+| Ink | `#0F1B2D` | 249 | `#101C2D` | `COLOR_INK` | Text and outlines, the shutdown screen |
+| Case Cream | `#EFEADB` | 250 | `#EFEBDB` | `COLOR_CASE_CREAM`, `COLOR_FACE` | Window frames, the taskbar, menus, buttons; the Terminal's text |
+| Paper | `#F4F1E8` | 251 | `#F7F3E7` | `COLOR_PAPER` | What a window shows: the Editor's text, Finder's files, the Clock's face |
+| Sunrise Orange | `#FF6B2C` | 252 | `#FF692D` | `COLOR_SUNRISE_ORANGE` | The shutdown screen's text |
+| Signal Red | `#E0452B` | 253 | `#DF452D` | `COLOR_SIGNAL_RED` | One small thing at a time: the Clock's second hand, a calculator's C, the panic screen's heading |
+| Screen | `#12243A` | 254 | `#102439` | `COLOR_SCREEN` | The Terminal's background |
+| Sky | `#8EC3EE` | 245 | `#8EC2EF` | `COLOR_SKY`, `COLOR_SELECTION` | Behind selected text and files |
+| Cream, a step darker | `#E2D7BC` | 246 | `#E3D7BA` | `COLOR_FACE_TRACK` | A scroll bar's track, a calculator's operator keys |
+| Cream, darker still | `#B3A482` | 247 | `#B2A682` | `COLOR_FACE_SHADOW` | Shadows and quiet lines on cream |
 
-The values are rounded, not tuned by eye: check a color on screen, in QEMU, before relying on it.
+- **Quiet text on cream,** like an inactive window's title, is entry 163, `COLOR_FACE_TEXT_QUIET`. It's a warm gray from the standard palette, `#716951`, not one of the brand's.
+- **Signal Red on Desktop Blue** is as hard to read here as anywhere. The panic screen's heading sits on a Case Cream band for that reason.
+- **Exceptions, on purpose:** the Editor's code colors and error messages, and System Information's green usage bars, use the standard palette.
+- **The other support colors,** like Deep Blue, Light Blue and Steel, have no entry. An image that uses one gets the palette's nearest color, which can be well off, so draw the OS's images in the colors above or check them on screen.
+- **Where it's defined:** the entries are in `lib/palette.c` and the names in `include/colors.h`, from the repository's root. "Colors" in the root `AGENTS.md` says what else has to change with an entry.
 
 ## Outside the kit
 
 The kit doesn't settle these. Where a piece needs one, use the default given here, and raise it with the operator when it matters.
 
 - **A face for long text,** like documentation or a website's body copy: use the reader's system UI font.
-- **The OS's own colors,** for the wallpaper, boot screen and icons inside OgOs: use the rounded values in "In the OS itself", checked on screen.
+- **The OS's icons:** draw them in the colors in "In the OS itself", and check them on screen.
 - **Embroidery:** the patches are drawn in the palette, with no thread colors. Match threads to the palette with whoever makes them.

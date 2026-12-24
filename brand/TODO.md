@@ -11,56 +11,23 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ## Inside the OS
 
-### 1. The guide's OS colors are wrong
+### 1. The OS's icons and logo aren't the brand's
 
-**Problem:** GUIDE.md's "In the OS itself" table rounds the palette to RGB332 as if each channel ran its full range. The OS's palette doesn't work that way. `vga_set_palette` (`drivers/vbe.c`) loads index `RRRGGGBB` with:
-- red and green in steps of 32, up to 224;
-- blue in steps of 64, up to 192;
-- index 255 as white.
-
-What the brand colors show as, at their nearest index:
-
-| Color | Hex | Index | Shows as | The guide says |
-|---|---|---|---|---|
-| Desktop Blue | `#1F5F9E` | `0x2E` | `#206080`, a dull teal | `#246DAA` |
-| Ink | `#0F1B2D` | `0x05` | `#002040` | `#002455` |
-| Case Cream | `#EFEADB` | `0xFF` | `#FCFCFC` | `#FFDBFF`, at `0xFB` |
-| Paper | `#F4F1E8` | `0xFF` | `#FCFCFC` | `#FFFFFF` |
-| Sunrise Orange | `#FF6B2C` | `0xED` | `#E06040` | `#FF6D55` |
-| Signal Red | `#E0452B` | `0xE9` | `#E04040` | `#DB4955` |
-| Sky | `#8EC3EE` | `0x9B` | `#80C0C0` | — |
-
-Orange and red come out nearly the same, so the sun's bands merge, and Desktop Blue turns teal. These values are computed from the code, not seen on screen.
-
-**Proposed fix:** the OS writes its own palette, so it can show the brand colors exactly, to the 6 bits a channel the VGA DAC takes.
-- **The entries:** overwrite each brand color's nearest `RRRGGGBB` entry with the exact color. Anything that asks for that RGB332 value gets a color within a step of it anyway.
-- **Ink and Screen** share entry `0x05`: give one of them another entry, or let Screen draw as Ink.
-- **Other apps:** check the apps that draw with nearby RGB332 values, like Finder, the Editor and the taskbar.
-- **The guide:** rewrite "In the OS itself" as the list of entries, and update the "OS's own colors" item in "Outside the kit".
-
-**Done when:** a QEMU screenshot (the `run-in-qemu` skill) shows each brand color within a DAC step of its hex, and the guide's table matches it.
-
-### 2. The kit makes nothing the OS can load
-
-**Problem:** the kit renders SVG and PNG. The OS reads 8-bit palette images in formats of its own, and neither wallpaper format suits pixel art at every resolution. This is from reading the code, not from trying it.
-- **`.img` wallpapers** (`rootfs/imgs/`): loaded by `ws_set_background_file` (`graphics/windowserver.c`). They're 320 × 240, run-length encoded (`decode_run_length`), and stretched to the screen. That's a whole 2× at 640 × 480, but 3.2× at 1024 × 768, which breaks the pixel grid.
-- **Raw `.bin` wallpapers:** loaded by `ws_raw_wallpaper`. They're exactly 640 × 480 bytes, whatever the screen's size.
-- **Icons** (`rootfs/ico/*.ico`, which Finder loads) are a third format.
+**Problem:** the icons and the About window's logo are still RetrOS's, and the kit has nothing to replace them with. It makes one desktop icon, as SVG and PNG, and the OS reads only 8-bit BMPs in its own palette.
+- **On the disk:** `rootfs/sysutil/icons/`, with the menus', Finder's and the Editor's icons, and `logo.bmp`, the About window's.
+- **In the kernel:** `images/`, with the message boxes' icons, the computer on the login window and the mouse cursor.
 
 **To do:**
-- **Settle the formats with the OS:** for example, a wallpaper loader that scales by whole numbers and centers the image, or one that takes an image per resolution.
-- **Add an export to `tools/`** that writes them, mapping colors to item 1's palette entries.
-- **Add catalog entries** for:
-  - the wallpaper at 640 × 480 and 1024 × 768;
-  - the boot splash;
-  - the icons.
+- **Draw them** in the colors in the guide's "In the OS itself", at the sizes the OS uses: mostly 16 × 16 and 32 × 32, with the logo at 85 × 95.
+- **Convert them:** `bin/bmptool import IN.bmp OUT.bmp` takes a 24- or 32-bit BMP, up to 256 pixels a side, and picks the palette's nearest colors.
+- **Consider an export in `tools/`,** so `npm run build` writes the BMPs from the kit's masters.
 
-**Done when:** `npm run build` writes them, and the wallpaper shows in QEMU at both resolutions, matching its PNG.
+**Done when:** a QEMU screenshot (the `run-in-qemu` skill) shows them in the menus, Finder, the Editor, About and the message boxes.
 
-### 3. There's no text-mode mark
+### 2. There's no text-mode mark
 
 **Problem:** several places draw in VGA text, with 16 colors and code page 437, and the kit has nothing for them:
-- **The bootloader's menu:** `boot/bootloader.s`.
+- **The bootloader's menu:** `boot/bootloader.s`. It has only about 150 bytes free, so any art there has to be tiny.
 - **The text-mode shell's banner:** `kernel/kthreads/shell.c`.
 - **The text-mode greeting:** in `kernel()`, `kernel/kernel.c`.
 - **The shell's `about` command:** `kernel/cmds.c`, `RETROS_ASCII_ART_INFO`. It's an ASCII computer with the name on its screen, which the guide rules out.
@@ -73,37 +40,38 @@ Orange and red come out nearly the same, so the sun's bands merge, and Desktop B
 
 **Done when:** the guide has the section, the art is in the kit, and it shows correctly in QEMU's text mode.
 
-### 4. The OS's interface isn't covered
+### 3. How much of the interface the kit covers
 
-**Problem:** the kit doesn't cover the OS's own interface:
-- window frames and title bars;
-- the taskbar and the Start button;
-- icons.
-
-It makes one desktop icon; the file icons Finder shows (`rootfs/ico/`) and the apps have none. The desktop's default color is black (`background=0x0` in `rootfs/sysutil/default.cfg`), not Desktop Blue.
+**Problem:** the OS's window frames, taskbar, menus and buttons use the brand's colors, and the guide lists which goes where. It says nothing else about the interface: shapes, spacing, icons or a mark for the Start button.
 
 **Decision:** whether the kit covers the interface, or a separate design system does. Either way, say so in the guide's "Outside the kit".
 
-**To do, at the least:** give the desktop's default color and the Start button's mark in the guide.
+**To do, at the least:** give the Start button's mark in the guide.
 
-### 5. Where the brand lands in the OS
+### 4. The OS has no wallpaper
 
-**Not a kit change:** this is the map for the fork. These are the places users see the name or the look:
+**Problem:** the kit has a wallpaper, but the OS can't show one. The desktop is a plain color, Desktop Blue, and the old wallpaper code is gone.
+
+**Decision:** whether OgOs should have a wallpaper, or plain Desktop Blue is the look.
+
+**To do, if it should:** add a loader to the OS that keeps pixel art on its grid at any resolution, by scaling by whole numbers and centering, and export the wallpaper in the format it reads. The OS's BMP reader stops at 256 pixels a side.
+
+### 5. Where the name lands in the OS
+
+**Not a kit change:** this is the map for the fork. These are the places users see the name or the logo:
 
 | Where | What |
 |---|---|
 | `include/kernel.h` | `KERNEL_NAME` |
-| `kernel/kthreads/login.c` | The welcome window's title and text |
-| `kernel/kthreads/about.c` | The About window |
+| `kernel/kthreads/login.c` | The welcome window's title and text, and the virtual disk's label |
+| `kernel/kthreads/about.c` | The About window, and the readme's text |
 | `kernel/kthreads/shell.c` | `about_text`, and the text-mode banner |
-| `kernel/kthreads/taskbar.c` | The Start menu's name, and the wallpapers it loads |
+| `kernel/kthreads/taskbar.c` | The RetrOS menu's name |
 | `kernel/cmds.c` | The `about` command's ASCII art |
 | `kernel/kernel.c` | The text-mode greeting |
 | `boot/bootloader.s` | The bootloader's banners |
-| `rootfs/imgs/` | The wallpapers, none of them the brand's |
-| `rootfs/ico/` | The file icons |
+| `rootfs/sysutil/icons/logo.bmp` | The About window's logo |
 | `rootfs/web/` | The pages the OS's web server serves |
-| `rootfs/sysutil/default.cfg` | The desktop's color |
 
 **Code names** are the fork's business, not the brand's: TinyCC's `TARGETOS_RetrOS`, `__RetrOS32MOCK`, and source comments.
 
