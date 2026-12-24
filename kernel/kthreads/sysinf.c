@@ -109,8 +109,8 @@ static struct tab_view {
 };
 
 #define SECTION(w, x, y, width, height, header)\
-    w->draw->box(w, x, y, width, height, 30);\
-    w->draw->rect(w, x+6, y-3, strlen(header)*8, 8, 30);\
+    w->draw->box(w, x, y, width, height, COLOR_FACE);\
+    w->draw->rect(w, x+6, y-3, strlen(header)*8, 8, COLOR_FACE);\
     w->draw->text(w, x+6, y-3, header, 0);
 
 static void sysinf_draw_mem(struct window* w, struct tab* tab)
@@ -309,7 +309,7 @@ static void sysinf_draw_display(struct window* w, struct tab* tab)
 static void sysinf_draw_tab(struct window* w, struct tab* tab)
 {   
     if(!tab->active){
-        w->draw->box(w, tab->x, tab->y, tab->width, 20, 30);
+        w->draw->box(w, tab->x, tab->y, tab->width, 20, COLOR_FACE);
     }
     w->draw->text(w, tab->x + 5, tab->y + 5, tab->name, 0);
     
@@ -335,8 +335,8 @@ static void sysinf_draw_tab(struct window* w, struct tab* tab)
 
 static void sysinf_draw(struct window* w)
 {
-    w->draw->rect(w, 0, 0, WIDTH, HEIGHT, 30);
-    w->draw->box(w, 12, 12, WIDTH-24, HEIGHT-24, 30);
+    w->draw->rect(w, 0, 0, WIDTH, HEIGHT, COLOR_FACE);
+    w->draw->box(w, 12, 12, WIDTH-24, HEIGHT-24, COLOR_FACE);
 
     for(int i = 0; i < 5; i++){
         struct tab* tab = &tab_view.tabs[i];

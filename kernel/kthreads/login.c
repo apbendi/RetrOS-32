@@ -116,8 +116,8 @@ void __kthread_entry login()
     /* put it in the middle of screen based on window size */
     w->ops->move(w, (vbe_info->width - w->width) / 2, (vbe_info->height - w->height) / 2);
 
-    w->draw->rect(w, 0, 0, 275, 100, 30);
-    w->draw->box(w, 10, 10, 275-20, 100-20, 30+1);
+    w->draw->rect(w, 0, 0, 275, 100, COLOR_FACE);
+    w->draw->box(w, 10, 10, 275-20, 100-20, COLOR_FACE_LIGHT);
 
     /* draw text */
     w->draw->text(w, 10+10, 10+10,  "Welcome to RetrOS", 0x0);

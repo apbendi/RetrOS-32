@@ -11,9 +11,9 @@
 #include <gfx/events.h>
 #include <image.h>
 
-#define COLOR_BAR_FACE 30
-#define COLOR_BAR_LIGHT COLOR_VGA_LIGHTEST_GRAY
-#define COLOR_BAR_SHADOW (COLOR_VGA_MEDIUM_DARK_GRAY + 5)
+#define COLOR_BAR_FACE COLOR_FACE
+#define COLOR_BAR_LIGHT COLOR_FACE_LIGHT
+#define COLOR_BAR_SHADOW COLOR_FACE_SHADOW
 
 int gfx_draw_text(int x, int y, const char* text, unsigned char color);
 int gfx_draw_format_text(int x, int y, unsigned char color, const char* fmt, ...);

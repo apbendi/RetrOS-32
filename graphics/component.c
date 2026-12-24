@@ -60,9 +60,9 @@ int gfx_input_draw(struct window* w, struct gfx_input_manager* input)
         struct gfx_input* in = &input->inputs[i];
         if(in->placeholder[0] == 0) continue;
 
-        w->draw->box(w, in->x, in->y, in->width, in->height, 29);
+        w->draw->box(w, in->x, in->y, in->width, in->height, COLOR_FACE_TRACK);
         if(in->clicked){
-            w->draw->box(w, in->x, in->y, in->width, in->height, 30);
+            w->draw->box(w, in->x, in->y, in->width, in->height, COLOR_FACE);
         }
 
         if(in->buffer_size > 0){

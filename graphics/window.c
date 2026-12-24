@@ -171,7 +171,7 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         color_t header_text_color = window->in_focus ? 0x0f : COLOR_VGA_LIGHT_GRAY;
 #else 
         color_t header_color = theme->window.background;
-        color_t header_text_color = window->in_focus ? 0x00 : COLOR_VGA_LIGHT_GRAY;
+        color_t header_text_color = window->in_focus ? 0x00 : COLOR_FACE_SHADOW;
 #endif // __WINDOWS_95
 
         vesa_fillrect(buffer, window->x+6, window->y-4, window->width-10, 12, header_color);

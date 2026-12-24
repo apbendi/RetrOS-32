@@ -52,49 +52,49 @@ public:
 
     void drawHeaderTable(int start, int width)
     {
-        drawRect(start, 0, width, 10, 30);
+        drawRect(start, 0, width, 10, COLOR_FACE);
 
-        drawRect(start+1, 1, width-1, 1, 30+1);
-        drawRect(start+1, 1, 1, 10, 30+1);
+        drawRect(start+1, 1, width-1, 1, COLOR_FACE_LIGHT);
+        drawRect(start+1, 1, 1, 10, COLOR_FACE_LIGHT);
 
-        drawRect(start+1+width-2, 1, 1, 10, COLOR_VGA_MEDIUM_DARK_GRAY+5);
-        drawRect(start+1, 10, width-1, 1, COLOR_VGA_MEDIUM_DARK_GRAY+5); 
+        drawRect(start+1+width-2, 1, 1, 10, COLOR_FACE_SHADOW);
+        drawRect(start+1, 10, width-1, 1, COLOR_FACE_SHADOW); 
         drawRect(start+1, 11, width-1, 1, COLOR_BLACK);
-        drawRect(start+1, 12, width-1, 1, 30+1); 
+        drawRect(start+1, 12, width-1, 1, COLOR_FACE_LIGHT); 
     }
 
     void drawContouredRect(int x, int y, int width, int height) {
-        drawRect(x, y, width, height, 30);
+        drawRect(x, y, width, height, COLOR_FACE);
         
         // Top Inner Border
-        drawRect(x, y, width-1, 1, 31);
+        drawRect(x, y, width-1, 1, COLOR_FACE_LIGHT);
         
         // Left Inner Border
-        drawRect(x, y, 1, height, 31);
+        drawRect(x, y, 1, height, COLOR_FACE_LIGHT);
         
         // Right Inner Border
-        drawRect(x+width-1, y, 1, height, COLOR_VGA_MEDIUM_DARK_GRAY+5);
+        drawRect(x+width-1, y, 1, height, COLOR_FACE_SHADOW);
         
         // Bottom Inner Borders
-        drawRect(x, y+height-1, width-1, 1, COLOR_VGA_MEDIUM_DARK_GRAY+5);
-        drawRect(x, y+height, width-1, 1, 31);
+        drawRect(x, y+height-1, width-1, 1, COLOR_FACE_SHADOW);
+        drawRect(x, y+height, width-1, 1, COLOR_FACE_LIGHT);
     }
 
     void drawContouredBox(int x, int y, int width, int height, color_t color) {
         drawRect(x, y, width, height, color);
         
         // Top Inner Border
-        drawRect(x, y, width-1, 1, 31);
+        drawRect(x, y, width-1, 1, COLOR_FACE_LIGHT);
         
         // Left Inner Border
-        drawRect(x, y, 1, height, 31);
+        drawRect(x, y, 1, height, COLOR_FACE_LIGHT);
         
         // Right Inner Border
-        drawRect(x+width-1, y, 1, height, COLOR_VGA_MEDIUM_DARK_GRAY+5);
+        drawRect(x+width-1, y, 1, height, COLOR_FACE_SHADOW);
         
         // Bottom Inner Borders
-        drawRect(x, y+height-1, width-1, 1, COLOR_VGA_MEDIUM_DARK_GRAY+5);
-        drawRect(x, y+height, width-1, 1, 31);
+        drawRect(x, y+height-1, width-1, 1, COLOR_FACE_SHADOW);
+        drawRect(x, y+height, width-1, 1, COLOR_FACE_LIGHT);
     }
 
     void drawFormatText(int x, int y, unsigned char color, const char* fmt, ...)

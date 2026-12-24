@@ -215,18 +215,18 @@ static void taskbar_hdr_event(struct window* w, struct taskbar_header* header, i
         /* draw header */
         dbgprintf("Clicked header %s\n", header->name);
 
-        w->draw->rect(w, header->x, header->y+20, TASKBAR_EXT_OPT_WIDTH, TASKBAR_EXT_OPT_HEIGHT, 30);
+        w->draw->rect(w, header->x, header->y+20, TASKBAR_EXT_OPT_WIDTH, TASKBAR_EXT_OPT_HEIGHT, COLOR_FACE);
 
-        w->draw->rect(w, header->x, header->y+20, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_VGA_LIGHTER_GRAY+1);
+        w->draw->rect(w, header->x, header->y+20, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_FACE);
         /* bottom */
         w->draw->rect(w, header->x, header->y+21+TASKBAR_EXT_OPT_HEIGHT-2, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_VGA_DARK_GRAY);
-        w->draw->rect(w, header->x, header->y+20+TASKBAR_EXT_OPT_HEIGHT-2, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_VGA_DARK_GRAY+8);
+        w->draw->rect(w, header->x, header->y+20+TASKBAR_EXT_OPT_HEIGHT-2, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_FACE_SHADOW);
 
         w->draw->rect(w, header->x, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_VGA_DARK_GRAY);
-        w->draw->rect(w, header->x+1, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT-1, COLOR_VGA_LIGHTER_GRAY+1);
+        w->draw->rect(w, header->x+1, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT-1, COLOR_FACE);
 
         w->draw->rect(w, header->x+TASKBAR_EXT_OPT_WIDTH-1, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_VGA_DARK_GRAY);
-        w->draw->rect(w, header->x+TASKBAR_EXT_OPT_WIDTH-2, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_VGA_DARK_GRAY+8);
+        w->draw->rect(w, header->x+TASKBAR_EXT_OPT_WIDTH-2, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_FACE_SHADOW);
         
         header->extended = true;
 
@@ -234,7 +234,7 @@ static void taskbar_hdr_event(struct window* w, struct taskbar_header* header, i
         for (int j = 0; j < TASKBAR_MAX_OPTIONS; j++){
             if(header->options[j].name[0] == 0) break;
 
-            w->draw->box(w, header->x+4, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 4, TASKBAR_EXT_OPT_WIDTH-8, 16, 30);
+            w->draw->box(w, header->x+4, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 4, TASKBAR_EXT_OPT_WIDTH-8, 16, COLOR_FACE);
 
             if(header->options[j].icon != NULL){
                 w->draw->image(w, header->x+4, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 4,
@@ -335,9 +335,9 @@ static void __kthread_entry taskbar(void)
     /* Text wraps to the left edge within 10 px of the right one, so keep the clock's last character out of there */
     int timedate_x = w->inner_width - (timedate_length*8) - 8;
 
-    w->draw->rect(w, 0, 1, vbe_info->width, TASKBAR_HEIGHT, 30);
-    w->draw->rect(w, 0, 0, vbe_info->width, 2, COLOR_VGA_LIGHTER_GRAY+1);
-    w->draw->rect(w, 0, TASKBAR_HEIGHT, vbe_info->width, 1, COLOR_VGA_LIGHT_GRAY);
+    w->draw->rect(w, 0, 1, vbe_info->width, TASKBAR_HEIGHT, COLOR_FACE);
+    w->draw->rect(w, 0, 0, vbe_info->width, 2, COLOR_FACE);
+    w->draw->rect(w, 0, TASKBAR_HEIGHT, vbe_info->width, 1, COLOR_FACE_SHADOW);
     w->draw->rect(w, 0, TASKBAR_HEIGHT+1, vbe_info->width, 1, 0);
 
     /* print text for all headers */
@@ -377,7 +377,7 @@ static void __kthread_entry taskbar(void)
             time_format_time(time_text, sizeof(time_text), &time, false);
             time_format_date(date_text, sizeof(date_text), &time, TIME_DATE_LONG);
 
-            w->draw->rect(w, timedate_x, 5, timedate_length*8, 10, 30);
+            w->draw->rect(w, timedate_x, 5, timedate_length*8, 10, COLOR_FACE);
             w->draw->textf(w, timedate_x, 5, COLOR_BLACK, "%s %s", time_text, date_text);
             changed = true;
         }

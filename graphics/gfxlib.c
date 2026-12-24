@@ -91,28 +91,28 @@ int gfx_window_get_event(struct window* w, struct gfx_event* event)
 int kernel_gfx_draw_contoured_box(struct window* w, int x, int y, int width, int height, color_t color) 
 {
 	kernel_gfx_draw_rectangle(w, x, y, width, height, color);
-	kernel_gfx_draw_rectangle(w, x, y, width-1, 1, 31);
-	kernel_gfx_draw_rectangle(w, x, y, 1, height, 31);
-	kernel_gfx_draw_rectangle(w, x+width-1, y, 1, height, COLOR_VGA_MEDIUM_DARK_GRAY+5);
-	kernel_gfx_draw_rectangle(w, x, y+height-1, width-1, 1, COLOR_VGA_MEDIUM_DARK_GRAY+5);
-	kernel_gfx_draw_rectangle(w, x, y+height, width-1, 1, 31);
+	kernel_gfx_draw_rectangle(w, x, y, width-1, 1, COLOR_FACE_LIGHT);
+	kernel_gfx_draw_rectangle(w, x, y, 1, height, COLOR_FACE_LIGHT);
+	kernel_gfx_draw_rectangle(w, x+width-1, y, 1, height, COLOR_FACE_SHADOW);
+	kernel_gfx_draw_rectangle(w, x, y+height-1, width-1, 1, COLOR_FACE_SHADOW);
+	kernel_gfx_draw_rectangle(w, x, y+height, width-1, 1, COLOR_FACE_LIGHT);
 
 	return 0;
 }
 
 int gfx_button(int x, int y, int width, int height, char* name)
 {
-	return gfx_button_ext(x, y, width, height, name, 30);
+	return gfx_button_ext(x, y, width, height, name, COLOR_FACE);
 }
 
 int gfx_button_ext(int x, int y, int width, int height, char* name, color_t color)
 {
 	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y, width, height, color);
-	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y, width-1, 1, 31);
-	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y, 1, height, 31);
-	kernel_gfx_draw_rectangle($process->current->gfx_window, x+width-1, y, 1, height, COLOR_VGA_MEDIUM_DARK_GRAY+5);
-	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y+height-1, width-1, 1, COLOR_VGA_MEDIUM_DARK_GRAY+5);
-	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y+height, width-1, 1, 31);
+	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y, width-1, 1, COLOR_FACE_LIGHT);
+	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y, 1, height, COLOR_FACE_LIGHT);
+	kernel_gfx_draw_rectangle($process->current->gfx_window, x+width-1, y, 1, height, COLOR_FACE_SHADOW);
+	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y+height-1, width-1, 1, COLOR_FACE_SHADOW);
+	kernel_gfx_draw_rectangle($process->current->gfx_window, x, y+height, width-1, 1, COLOR_FACE_LIGHT);
 
 	// /* center the text */
 	// int text_width = strlen(name)*PIXELS_PER_CHAR;

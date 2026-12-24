@@ -20,8 +20,8 @@
 #define HEIGHT 250
 
 #define SECTION(w, x, y, width, height, header)\
-    w->draw->box(w, x, y, width, height, 30);\
-    w->draw->rect(w, x+6, y-3, strlen(header)*8, 8, 30);\
+    w->draw->box(w, x, y, width, height, COLOR_FACE);\
+    w->draw->rect(w, x+6, y-3, strlen(header)*8, 8, COLOR_FACE);\
     w->draw->text(w, x+6, y-3, header, 0);
 
 void __kthread_entry about(int argc, char* argv[])
@@ -34,7 +34,7 @@ void __kthread_entry about(int argc, char* argv[])
 
     kernel_gfx_set_title("About");
 
-    w->draw->rect(w, 0, 0, WIDTH, HEIGHT, 30);
+    w->draw->rect(w, 0, 0, WIDTH, HEIGHT, COLOR_FACE);
 
     w->ops->move(w, 50, 50);
 
@@ -139,8 +139,8 @@ void __kthread_entry display_note(const char* title, const char** text_array, in
 
     w->ops->move(w, 50, 50);
     while (1) {
-        w->draw->rect(w, 0, 0, width, height, 30);
-        w->draw->box(w, 10, 10, width - 20, height - 20, 31);
+        w->draw->rect(w, 0, 0, width, height, COLOR_FACE);
+        w->draw->box(w, 10, 10, width - 20, height - 20, COLOR_FACE_LIGHT);
 
         // Draw the text from the provided array
         for (int i = from; i < to && i < num_strings; i++) {

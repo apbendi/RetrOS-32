@@ -258,7 +258,7 @@ public:
     }
 
     void draw(Window* window) {
-        window->drawContouredBox(x, y, width, height, 30);
+        window->drawContouredBox(x, y, width, height, COLOR_FACE);
         window->drawText(x + 16, y + 4, text, COLOR_BLACK);
         if (value) {
             window->drawCircle(x + width - 6, y + 6, 2, COLOR_VGA_LIGHT_GRAY, 1);
@@ -341,7 +341,7 @@ public:
 
     void draw(Window* window) {
         if (flags & LAYOUT_FLAG_BORDER) 
-            window->drawContouredBox(x, y, width, height, 30);
+            window->drawContouredBox(x, y, width, height, COLOR_FACE);
         
         for (int i = 0; i < widgetCount; i++) {
             widgets[i]->draw(window);

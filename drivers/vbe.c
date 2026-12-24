@@ -161,11 +161,11 @@ void vesa_inner_box(uint8_t* buffer, int x, int y, int w, int h, color_t color)
 {
     vesa_fillrect(buffer, x, y, w, h, color);
 
-    vesa_line_horizontal(buffer, x, y, w, 31);
-    vesa_line_horizontal(buffer, x, y+h, w, COLOR_VGA_MEDIUM_DARK_GRAY+5);
+    vesa_line_horizontal(buffer, x, y, w, COLOR_FACE_LIGHT);
+    vesa_line_horizontal(buffer, x, y+h, w, COLOR_FACE_SHADOW);
 
-    vesa_line_vertical(buffer, x, y, h, 31);
-    vesa_line_vertical(buffer, x+w, y, h, COLOR_VGA_MEDIUM_DARK_GRAY+5);
+    vesa_line_vertical(buffer, x, y, h, COLOR_FACE_LIGHT);
+    vesa_line_vertical(buffer, x+w, y, h, COLOR_FACE_SHADOW);
 }
 
 void vesa_fill(uint8_t* buffer, unsigned char color)

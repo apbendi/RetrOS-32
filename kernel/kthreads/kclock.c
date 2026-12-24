@@ -83,7 +83,7 @@ void __kthread_entry kclock(int argc, char* argv[])
 
         angle_id = (0.5 * (now.hour%12 * 60 + now.minute) / 6);
 
-        w->draw->rect(w, 0, 0, CLOCK_WIDTH, CLOCK_HEIGHT, 30);
+        w->draw->rect(w, 0, 0, CLOCK_WIDTH, CLOCK_HEIGHT, COLOR_FACE);
 
         w->draw->circle(w, FACE_X, FACE_Y, 50, COLOR_VGA_LIGHTEST_GRAY, 1);
         w->draw->circle(w, FACE_X, FACE_Y, 50, 0, 0);

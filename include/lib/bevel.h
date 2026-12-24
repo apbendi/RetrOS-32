@@ -15,9 +15,9 @@ extern "C" {
 #include <colors.h>
 
 /* A face, a light edge and a shadow, with black, in Graphics.hpp's drawHeaderTable colors */
-#define COLOR_BAR_FACE 30
-#define COLOR_BAR_LIGHT COLOR_VGA_LIGHTEST_GRAY
-#define COLOR_BAR_SHADOW (COLOR_VGA_MEDIUM_DARK_GRAY + 5)
+#define COLOR_BAR_FACE COLOR_FACE
+#define COLOR_BAR_LIGHT COLOR_FACE_LIGHT
+#define COLOR_BAR_SHADOW COLOR_FACE_SHADOW
 
 /* Fills a rectangle with color in what context draws into */
 typedef void (*paint_fill_t)(void* context, int x, int y, int width, int height, unsigned char color);

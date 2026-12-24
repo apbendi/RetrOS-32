@@ -72,7 +72,7 @@ public:
 
     void draw() {
         /* Clear screen */
-        drawRect(0, 0, width, height, 30);
+        drawRect(0, 0, width, height, COLOR_FACE);
         /* Draw widgets */
         widgets->draw(this);
     }

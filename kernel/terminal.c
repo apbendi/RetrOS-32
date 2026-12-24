@@ -300,8 +300,8 @@ struct terminal* terminal_create(terminal_flags_t flags)
 	term->head = 0;
 	term->tail = 0;
 	term->lines = 0;
-	term->text_color =  0x1c;
-	term->bg_color = COLOR_BLACK;
+	term->text_color = COLOR_CASE_CREAM;
+	term->bg_color = COLOR_SCREEN;
 	term->screen = NULL;
 	term->reader = TERMINAL_NO_READER;
 	term->sel_anchor = -1;

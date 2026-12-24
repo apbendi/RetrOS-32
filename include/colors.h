@@ -47,4 +47,13 @@ enum grays {
 #define COLOR_SIGNAL_RED 253
 #define COLOR_SCREEN 254
 
+/**
+ * The interface's raised parts, like window frames, the taskbar and buttons: Case Cream, with a white light edge, and
+ * two darker creams from the brand's ramp, one for a scroll bar's track and one for shadows and quiet lines
+ */
+#define COLOR_FACE COLOR_CASE_CREAM
+#define COLOR_FACE_LIGHT COLOR_VGA_LIGHTEST_GRAY
+#define COLOR_FACE_TRACK 246
+#define COLOR_FACE_SHADOW 247
+
 #endif /* D0F51827_3250_49B2_9614_254FFF11BBC3 */

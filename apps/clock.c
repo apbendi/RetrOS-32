@@ -42,7 +42,7 @@ int main()
     while (1){
         get_current_time(&now);
 
-        gfx_draw_rectangle(0, 0, CLOCK_WIDTH, CLOCK_HEIGHT, 30);
+        gfx_draw_rectangle(0, 0, CLOCK_WIDTH, CLOCK_HEIGHT, COLOR_FACE);
 
         int angle_id = (0.5 * (now.hour%12 * 60 + now.minute) / 6);
         gfx_draw_circle(FACE_X, FACE_Y, 50, 0xf, 1);

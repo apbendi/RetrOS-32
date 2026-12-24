@@ -8,8 +8,8 @@
 #include <lib/bevel.h>
 #include <colors.h>
 
-/* Behind the thumb: a step darker than the face, since the only gray lighter than it is the white of most views */
-#define SCROLLBAR_TRACK_COLOR (COLOR_BAR_FACE - 1)
+/* Behind the thumb: a step darker than the face, since lighter would be close to the white of most views */
+#define SCROLLBAR_TRACK_COLOR COLOR_FACE_TRACK
 /* The arrows' triangles: rows of 1, 3, 5 and 7 pixels */
 #define SCROLLBAR_ARROW_ROWS 4
 /* The grip on the thumb: three lines this long, two pixels apart, like the Editor's grip on its tree's border */

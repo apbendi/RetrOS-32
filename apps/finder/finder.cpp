@@ -115,7 +115,7 @@ class Finder : public Window
 {
 public:
     Finder() : Window(WIDTH, HEIGHT, "Finder", 0){
-        drawRect(0, 0, WIDTH, HEIGHT, 30);
+        drawRect(0, 0, WIDTH, HEIGHT, COLOR_FACE);
 
         /* Shown now, rather than once the tree and icons are read from the disk (#210) */
         endFrame();
