@@ -803,8 +803,14 @@ struct window* gfx_new_window(int width, int height, window_flag_t flags)
     w->is_maximized.height = 0;
 
     w->is_moving.state = GFX_WINDOW_STATIC;
-    /* Window can just use the name of the owner? */
-    memcpy(w->name, $process->current->name, strlen($process->current->name)+1);
+    /**
+     * Until the owner sets a title, the window has the owner's name. That can be longer than a window's name (#182), so
+     * it keeps the end of it, as __pcb_set_name does of a long path: the program's file name.
+     */
+    const char* owner_name = $process->current->name;
+    int name_length = strlen(owner_name);
+    int name_skip = MAX(name_length - (GFX_MAX_WINDOW_NAME_SIZE - 1), 0);
+    memcpy(w->name, owner_name + name_skip, name_length - name_skip + 1);
     memset(w->header, 0, GFX_MAX_WINDOW_NAME_SIZE);
     w->in_focus = 0;
 
