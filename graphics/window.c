@@ -426,11 +426,14 @@ static void gfx_default_click(struct window* window, int x, int y)
             window->is_maximized.width = window->width;
             window->is_maximized.height = window->height;
 
+            /* Set first, so it's right by the time the owner hears of its new size */
+            window->is_maximized.state = 1;
+
             /* Without enough memory for the bigger buffer, the window stays as it is */
             if(window->ops->maximize(window) < 0){
+                window->is_maximized.state = 0;
                 return;
             }
-            window->is_maximized.state = 1;
 
         } else {
             /**
@@ -439,13 +442,14 @@ static void gfx_default_click(struct window* window, int x, int y)
              */
             int x = window->x, y = window->y;
             window->ops->move(window, window->is_maximized.x, window->is_maximized.y);
+            window->is_maximized.state = 0;
 
             /* resize sets width and height, and leaves them alone if it fails */
             if(window->ops->resize(window, window->is_maximized.width-gfx_window_frame_width(window), window->is_maximized.height-gfx_window_frame_height(window)) < 0){
                 window->ops->move(window, x, y);
+                window->is_maximized.state = 1;
                 return;
             }
-            window->is_maximized.state = 0;
         }
 
         /* gfx_window_resize sent the window its one GFX_EVENT_RESOLUTION */
@@ -494,6 +498,12 @@ static void gfx_default_hover(struct window* window, int x, int y)
 static void gfx_default_mouse_down(struct window* window, int x, int y)
 {
     window->pressed_button = gfx_window_button_at(window, x, y);
+
+    /**
+     * A maximized window stays where it is, at its size, until it's restored. Moved or resized, it would still count as
+     * maximized, and its maximize button would restore it to where it was before (#237).
+     */
+    if(window->is_maximized.state) return;
 
     /* The title bar, left of its buttons */
     int bar_right = gfx_window_button_rect(window, GFX_WINDOW_MAXIMIZE_BUTTON).x0;
@@ -570,8 +580,8 @@ static int gfx_window_maximize(struct window* window)
     /* Move first, since resizing keeps the window on screen from where it is */
     window->ops->move(window, 0, 0);
 
-    /* From the top of the screen to the top of the taskbar */
-    int height = vbe_info->height - GFX_TASKBAR_HEIGHT;
+    /* From the top of the screen to the taskbar, whose top line is the window's bottom one too, so it isn't doubled */
+    int height = vbe_info->height - GFX_TASKBAR_HEIGHT + 1;
     int ret = gfx_window_resize(window, vbe_info->width - gfx_window_frame_width(window), height - gfx_window_frame_height(window));
     if(ret < 0){
         window->ops->move(window, x, y);
