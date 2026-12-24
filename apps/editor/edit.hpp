@@ -11,7 +11,7 @@
 #include <utils/TreeView.hpp>
 #include <utils/ScrollBar.hpp>
 
-#define COLOR_BG COLOR_VGA_LIGHTEST_GRAY
+#define COLOR_BG COLOR_PAPER
 #define COLOR_TEXT COLOR_VGA_MEDIUM_DARK_GRAY
 #define COLOR_MISC COLOR_VGA_MISC
 /* Behind selected text: a pale blue in the standard VGA palette */
@@ -19,7 +19,7 @@
 
 /**
  * The colors of C, in .c and .h files only (#143): indexes into the VGA palette (lib/palette.c), dark enough to read
- * on COLOR_BG, white, and on COLOR_SELECTED, pale blue, and apart from each other. Each kind of keyword has its own
+ * on COLOR_BG and on COLOR_SELECTED, and apart from each other. Each kind of keyword has its own
  */
 #define EDITOR_COLOR_TYPE COLOR_VGA_LIGHT_BLUE /* blue: 0, 124, 252 */
 #define EDITOR_COLOR_STORAGE 107               /* dark violet: 84, 0, 112 */
@@ -41,7 +41,7 @@
 /**
  * The tree's toggle, which collapses it to a bar at the window's left and opens it again, as Ctrl+B does: a button this
  * wide and tall, this far in from the window's left and top. It's in the same place either way, so a second click undoes
- * the first. In place of TreeView's title, it's above the tree's white box, whose left side it lines up with, and which
+ * the first. In place of TreeView's title, it's above the tree's Paper box, whose left side it lines up with, and which
  * starts as far below it as it is below the top
  */
 #define EDITOR_TREE_TOGGLE_X 4

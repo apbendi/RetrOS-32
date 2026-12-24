@@ -260,6 +260,7 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
   - **The interface's colors:** window frames, the taskbar, menus, buttons and scroll bars use `COLOR_FACE` (Case Cream), `COLOR_FACE_LIGHT` (white), `COLOR_FACE_TRACK` (246) and `COLOR_FACE_SHADOW` (247), with `COLOR_FACE_TEXT_QUIET` for inactive titles, so use those rather than grays. The Terminal's colors, Case Cream on Screen, are in `default.cfg`.
   - **Changing an entry** means rewriting the color table of every BMP in `images/` and `rootfs/sysutil/icons/` to match, or they're read as other colors and remapped, and `tests/images/run.sh` fails.
 - **Transparent:** 255, `COLOR_TRANSPARENT`. It isn't drawn in icons, or in the content of a window made with `GFX_IS_TRANSPARENT`, like the taskbar.
+- **Paper:** what a window shows, like the Editor's text and Finder's files, is on `COLOR_PAPER`, not white.
 - **Images in memory** are their pixels' palette indexes, row by row from the top left, with no header. `struct image` (`include/image.h`) holds one with its size.
 - **Images built into the kernel** are `images/*.bmp`: only what has to work with no disk, or when the disk is the problem.
   - **What's there:** the mouse cursor, the message boxes' icons (`info_32`, `warning_32`, `error_32`), login's `computer_icon`, since login runs before any file system when there's no disk, and `missing_image`, the placeholder for an image that can't be loaded.

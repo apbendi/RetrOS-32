@@ -217,7 +217,7 @@ public:
 
         if (x == 0 && y == 0) {
             /* Draw the main background */
-            drawRect(TREE_VIEW_WIDTH, HEADER_HEIGHT, WIDTH - TREE_VIEW_WIDTH, HEIGHT - HEADER_HEIGHT, COLOR_WHITE);
+            drawRect(TREE_VIEW_WIDTH, HEADER_HEIGHT, WIDTH - TREE_VIEW_WIDTH, HEIGHT - HEADER_HEIGHT, COLOR_PAPER);
             
             /* Draw the header */
             drawContouredRect(TREE_VIEW_WIDTH, 0, WIDTH - TREE_VIEW_WIDTH, HEADER_HEIGHT);
@@ -310,7 +310,7 @@ public:
         /* event loop */
         loadFiles();
 
-        drawRect(0, 0, WIDTH, HEIGHT, COLOR_WHITE);
+        drawRect(0, 0, WIDTH, HEIGHT, COLOR_PAPER);
 
         showFiles(0, 0);
 

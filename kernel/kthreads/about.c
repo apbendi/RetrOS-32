@@ -140,7 +140,7 @@ void __kthread_entry display_note(const char* title, const char** text_array, in
     w->ops->move(w, 50, 50);
     while (1) {
         w->draw->rect(w, 0, 0, width, height, COLOR_FACE);
-        w->draw->box(w, 10, 10, width - 20, height - 20, COLOR_FACE_LIGHT);
+        w->draw->box(w, 10, 10, width - 20, height - 20, COLOR_PAPER);
 
         // Draw the text from the provided array
         for (int i = from; i < to && i < num_strings; i++) {

@@ -107,7 +107,7 @@ public:
 
         /* Draw the tree view background */
         window->drawContouredRect(x, y, width, height);
-        window->drawContouredBox(boxLeft, boxTop, width - boxLeft - 8, height - boxTop - 8, COLOR_WHITE);
+        window->drawContouredBox(boxLeft, boxTop, width - boxLeft - 8, height - boxTop - 8, COLOR_PAPER);
 
         if (titled) {
             window->drawFormatText(2, 2, COLOR_BLACK, "Tree View");

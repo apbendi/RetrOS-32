@@ -85,7 +85,7 @@ void __kthread_entry kclock(int argc, char* argv[])
 
         w->draw->rect(w, 0, 0, CLOCK_WIDTH, CLOCK_HEIGHT, COLOR_FACE);
 
-        w->draw->circle(w, FACE_X, FACE_Y, 50, COLOR_VGA_LIGHTEST_GRAY, 1);
+        w->draw->circle(w, FACE_X, FACE_Y, 50, COLOR_PAPER, 1);
         w->draw->circle(w, FACE_X, FACE_Y, 50, 0, 0);
 
         /* draw small lines between numbers */

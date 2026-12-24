@@ -8,7 +8,7 @@
 #include <lib/bevel.h>
 #include <colors.h>
 
-/* Behind the thumb: a step darker than the face, since lighter would be close to the white of most views */
+/* Behind the thumb: a step darker than the face, since lighter would be close to the Paper of most views */
 #define SCROLLBAR_TRACK_COLOR COLOR_FACE_TRACK
 /* The arrows' triangles: rows of 1, 3, 5 and 7 pixels */
 #define SCROLLBAR_ARROW_ROWS 4
@@ -139,7 +139,7 @@ enum scrollbar_part scrollbar_part_at(const struct scrollbar* bar, int x, int y)
 
 /**
  * An arrow or the thumb: the bevel, but raised with a face-colored outer edge at the top and left and the light one
- * inside it, as Windows 95 drew scroll bars, so that edge shows against a white view.
+ * inside it, as Windows 95 drew scroll bars, so that edge shows against a Paper view.
  */
 static void scrollbar_paint_part(paint_fill_t fill, void* context, int x, int y, int height, int pressed)
 {

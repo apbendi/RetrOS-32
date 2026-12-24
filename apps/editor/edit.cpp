@@ -1647,7 +1647,7 @@ void Editor::drawTreePane()
         /* Not loaded yet, or there wasn't the memory: the tree's empty box, as TreeView draws it */
         drawContouredRect(0, 0, m_treeWidth, c_height);
         drawContouredBox(EDITOR_TREE_TOGGLE_X, EDITOR_TREE_BOX_TOP, m_treeWidth - EDITOR_TREE_TOGGLE_X - 8,
-                         c_height - EDITOR_TREE_BOX_TOP - 8, COLOR_WHITE);
+                         c_height - EDITOR_TREE_BOX_TOP - 8, COLOR_PAPER);
         if (m_treeLoading) {
             gfx_draw_format_text(EDITOR_TREE_TOGGLE_X + 4, EDITOR_TREE_BOX_TOP + 4, COLOR_VGA_MEDIUM_GRAY, "Loading...");
         }
@@ -3772,7 +3772,7 @@ static void __editor_help_thread(void* arg)
     while (!editor_help_close) {
         if (redraw) {
             help.drawRect(0, 0, EDITOR_HELP_WIDTH, EDITOR_HELP_HEIGHT, COLOR_BAR_FACE);
-            help.drawContouredBox(10, 10, EDITOR_HELP_WIDTH - 20, EDITOR_HELP_HEIGHT - 20, COLOR_BAR_LIGHT);
+            help.drawContouredBox(10, 10, EDITOR_HELP_WIDTH - 20, EDITOR_HELP_HEIGHT - 20, COLOR_PAPER);
             for (int row = 0; row < shown && first + row < EDITOR_HELP_ROWS; row++) {
                 help.drawText(12, 12 + (row * 10), editor_help[first + row], COLOR_BLACK);
             }
