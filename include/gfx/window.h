@@ -18,7 +18,7 @@ struct window;
  * at the sides and below. Each includes the lines at its edges. A window without a title bar has no frame. Use the
  * functions below, which know that, rather than these sizes.
  */
-#define GFX_WINDOW_TITLE_HEIGHT 13
+#define GFX_WINDOW_TITLE_HEIGHT 20
 #define GFX_WINDOW_BORDER 5
 /* Smallest content a window can have, leaving room for the title bar's buttons and drag area */
 #define GFX_WINDOW_MIN_INNER_WIDTH 112

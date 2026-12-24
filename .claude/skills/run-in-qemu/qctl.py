@@ -416,8 +416,8 @@ TASKBAR_BAR = 32
 
 # A title bar's height, and how much of its right end the maximize, minimize and close buttons can take
 # (GFX_WINDOW_TITLE_HEIGHT in include/gfx/window.h, and gfx_window_button_rect in graphics/window.c)
-TITLE_HEIGHT = 13
-TITLE_BUTTONS = 38
+TITLE_HEIGHT = 20
+TITLE_BUTTONS = 50
 
 
 def list_windows():

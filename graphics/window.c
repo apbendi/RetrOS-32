@@ -44,10 +44,25 @@ static struct window_ops default_window_ops = {
     .maximize = &gfx_window_maximize
 };
 
-/* The title bar's buttons, edges included, and the space between them */
-#define GFX_WINDOW_BUTTON_WIDTH 11
-#define GFX_WINDOW_BUTTON_HEIGHT 10
-#define GFX_WINDOW_BUTTON_GAP 1
+/**
+ * The title bar's buttons are squares, this far from the window's right side and from the title bar's top and bottom,
+ * lines included, and with this much space between them
+ */
+#define GFX_WINDOW_BUTTON_INSET 3
+#define GFX_WINDOW_BUTTON_SIZE (GFX_WINDOW_TITLE_HEIGHT - 2*GFX_WINDOW_BUTTON_INSET)
+#define GFX_WINDOW_BUTTON_GAP 2
+
+/* A title's space around it, clear of the title bar's stripes, and the stripes' from the window's sides */
+#define GFX_WINDOW_TITLE_PADDING 8
+#define GFX_WINDOW_STRIPE_INSET 6
+
+/* The buttons' symbols, a byte for each row, its highest bit on the left */
+#define GFX_WINDOW_SYMBOL_SIZE 8
+static const uint8_t exit_symbol[GFX_WINDOW_SYMBOL_SIZE] =     { 0xC3, 0xE7, 0x7E, 0x3C, 0x3C, 0x7E, 0xE7, 0xC3 };
+static const uint8_t minimize_symbol[GFX_WINDOW_SYMBOL_SIZE] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF };
+static const uint8_t maximize_symbol[GFX_WINDOW_SYMBOL_SIZE] = { 0xFF, 0xFF, 0x81, 0x81, 0x81, 0x81, 0x81, 0xFF };
+/* On a maximized window's maximize button: one window over another */
+static const uint8_t restore_symbol[GFX_WINDOW_SYMBOL_SIZE] =  { 0x3F, 0x3F, 0x21, 0xFD, 0xFD, 0x87, 0x84, 0xFC };
 
 /* default windows draw ops */
 static struct window_draw_ops default_window_draw_ops = {
@@ -68,9 +83,9 @@ static struct window_draw_ops default_window_draw_ops = {
 static struct gfx_rect gfx_window_button_rect(struct window* window, window_button_t button)
 {
     int from_right = button == GFX_WINDOW_EXIT_BUTTON ? 0 : button == GFX_WINDOW_MINIMIZE_BUTTON ? 1 : 2;
-    int x = window->x + window->width - 2 - GFX_WINDOW_BUTTON_WIDTH - from_right*(GFX_WINDOW_BUTTON_WIDTH + GFX_WINDOW_BUTTON_GAP);
-    int y = window->y + 1;
-    return (struct gfx_rect){ x, y, x + GFX_WINDOW_BUTTON_WIDTH, y + GFX_WINDOW_BUTTON_HEIGHT };
+    int x = window->x + window->width - GFX_WINDOW_BUTTON_INSET - GFX_WINDOW_BUTTON_SIZE - from_right*(GFX_WINDOW_BUTTON_SIZE + GFX_WINDOW_BUTTON_GAP);
+    int y = window->y + GFX_WINDOW_BUTTON_INSET;
+    return (struct gfx_rect){ x, y, x + GFX_WINDOW_BUTTON_SIZE, y + GFX_WINDOW_BUTTON_SIZE };
 }
 
 /* Whether the window's title bar has the button. One that can't be resized has no maximize button. */
@@ -82,13 +97,63 @@ static bool_t gfx_window_has_button(struct window* window, window_button_t butto
     return button != GFX_WINDOW_MAXIMIZE_BUTTON || window->is_resizable;
 }
 
-static void gfx_draw_window_button(uint8_t* buffer, struct window* window, window_button_t button, const char* symbol)
+/* Where the title bar's buttons start, on the screen: left of it, the title bar is for the title and for dragging */
+static int gfx_window_buttons_left(struct window* window)
+{
+    static const window_button_t buttons[] = { GFX_WINDOW_MAXIMIZE_BUTTON, GFX_WINDOW_MINIMIZE_BUTTON, GFX_WINDOW_EXIT_BUTTON };
+    for (int i = 0; i < 3; i++){
+        if(gfx_window_has_button(window, buttons[i])) return gfx_window_button_rect(window, buttons[i]).x0;
+    }
+    return window->x + window->width;
+}
+
+static void gfx_draw_window_button(uint8_t* buffer, struct window* window, window_button_t button, const uint8_t* symbol)
 {
     if(!gfx_window_has_button(window, button)) return;
 
     struct gfx_rect rect = gfx_window_button_rect(window, button);
-    vesa_inner_box(buffer, rect.x0, rect.y0, GFX_WINDOW_BUTTON_WIDTH-1, GFX_WINDOW_BUTTON_HEIGHT-1, COLOR_FACE);
-    vesa_write_str(buffer, rect.x0+2, rect.y0+1, symbol, COLOR_INK);
+    vesa_inner_box(buffer, rect.x0, rect.y0, GFX_WINDOW_BUTTON_SIZE-1, GFX_WINDOW_BUTTON_SIZE-1, COLOR_FACE);
+
+    int inset = (GFX_WINDOW_BUTTON_SIZE - GFX_WINDOW_SYMBOL_SIZE) / 2;
+    for (int row = 0; row < GFX_WINDOW_SYMBOL_SIZE; row++){
+        for (int column = 0; column < GFX_WINDOW_SYMBOL_SIZE; column++){
+            if(symbol[row] & (0x80 >> column)){
+                vesa_line_horizontal(buffer, rect.x0 + inset + column, rect.y0 + inset + row, 1, COLOR_INK);
+            }
+        }
+    }
+}
+
+/**
+ * Draws the title, centered in the window, and the stripes on either side of it if the window has the keyboard. A title
+ * that would run into the buttons moves left, and one that doesn't fit before them loses its end.
+ */
+static void gfx_draw_window_title(uint8_t* buffer, struct window* window, color_t background, color_t text, color_t light, color_t shadow)
+{
+    int left = window->x + GFX_WINDOW_STRIPE_INSET;
+    int right = MIN(gfx_window_buttons_left(window) - GFX_WINDOW_BUTTON_INSET, window->x + window->width - GFX_WINDOW_STRIPE_INSET);
+
+    if(window->in_focus){
+        /* Pairs of lines with a row between them, as many as fit */
+        int pairs = (GFX_WINDOW_TITLE_HEIGHT - 5) / 3;
+        int y = window->y + (GFX_WINDOW_TITLE_HEIGHT - (pairs*3 - 1)) / 2;
+        for (int i = 0; i < pairs; i++){
+            vesa_line_horizontal(buffer, left, y + i*3, right - left, light);
+            vesa_line_horizontal(buffer, left, y + i*3 + 1, right - left, shadow);
+        }
+    }
+
+    char title[GFX_MAX_WINDOW_NAME_SIZE];
+    int length = MIN((int)strlen(window->name), (right - left - 2*GFX_WINDOW_TITLE_PADDING) / 8);
+    length = CLAMP(length, 0, GFX_MAX_WINDOW_NAME_SIZE - 1);
+    if(length == 0) return;
+    memcpy(title, window->name, length);
+    title[length] = 0;
+
+    int width = length*8 + 2*GFX_WINDOW_TITLE_PADDING;
+    int x = MAX(MIN(window->x + (window->width - width)/2, right - width), left);
+    vesa_fillrect(buffer, x, window->y + 2, width, GFX_WINDOW_TITLE_HEIGHT - 4, background);
+    vesa_write_str(buffer, x + GFX_WINDOW_TITLE_PADDING, window->y + (GFX_WINDOW_TITLE_HEIGHT - 8)/2, title, text);
 }
 
 /**
@@ -106,13 +171,7 @@ struct gfx_rect gfx_window_extent(struct window* window)
         int height = window->resize ? window->pending_size.height+gfx_window_frame_height(window) : window->height;
         rect = (struct gfx_rect){ window->x, window->y, window->x+width, window->y+height };
     } else {
-        /* The title is centered, so one wider than the window reaches past both sides */
-        int title_start = (window->width/2) - ((strlen(window->name)*8)/2);
-        int title_end = title_start + strlen(window->name)*8 + 4;
-        rect.x0 = window->x + MIN(title_start, 0);
-        rect.y0 = window->y;
-        rect.x1 = window->x + MAX(window->width, title_end);
-        rect.y1 = window->y + window->height;
+        rect = (struct gfx_rect){ window->x, window->y, window->x+window->width, window->y+window->height };
     }
 
     rect.x0 = MAX(rect.x0, 0);
@@ -216,20 +275,7 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
     vesa_line_horizontal(buffer, left, title_bottom-1, window->width, background_color);
     vesa_line_horizontal(buffer, left, title_bottom, window->width, border_dark);
 
-    if(window->in_focus){
-#ifndef __WINDOWS_95
-        for (int i = 0; i < 3; i++){
-            vesa_line_horizontal(buffer, left+4, top+2+i*3, window->width-8, border_light);
-            vesa_line_horizontal(buffer, left+4, top+3+i*3, window->width-8, background_color);
-        }
-#endif // __WINDOWS_95
-    }
-
-    /* Title */
-    int title_width = strlen(window->name)*8;
-    int title_x = left + window->width/2 - title_width/2;
-    vesa_fillrect(buffer, title_x, top+2, title_width + 4, 8, header_color);
-    vesa_write_str(buffer, title_x+4, top+2, window->name, header_text_color);
+    gfx_draw_window_title(buffer, window, header_color, header_text_color, border_light, background_color);
 
     if(!HAS_FLAG(window->flags, GFX_HIDE_BORDER) && !HAS_FLAG(window->flags, GFX_IS_HIDDEN)){
         int sides = bottom - title_bottom + 1;
@@ -260,9 +306,9 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         vesa_line_horizontal(buffer, left, bottom, window->width, border_dark);
     }
 
-    gfx_draw_window_button(buffer, window, GFX_WINDOW_MAXIMIZE_BUTTON, "^");
-    gfx_draw_window_button(buffer, window, GFX_WINDOW_MINIMIZE_BUTTON, "-");
-    gfx_draw_window_button(buffer, window, GFX_WINDOW_EXIT_BUTTON, "X");
+    gfx_draw_window_button(buffer, window, GFX_WINDOW_MAXIMIZE_BUTTON, window->is_maximized.state ? restore_symbol : maximize_symbol);
+    gfx_draw_window_button(buffer, window, GFX_WINDOW_MINIMIZE_BUTTON, minimize_symbol);
+    gfx_draw_window_button(buffer, window, GFX_WINDOW_EXIT_BUTTON, exit_symbol);
 }
 
 void gfx_window_set_resizable()
@@ -506,8 +552,7 @@ static void gfx_default_mouse_down(struct window* window, int x, int y)
     if(window->is_maximized.state) return;
 
     /* The title bar, left of its buttons */
-    int bar_right = gfx_window_button_rect(window, GFX_WINDOW_MAXIMIZE_BUTTON).x0;
-    if(x < bar_right && y < window->y + gfx_window_inner_top(window)){
+    if(x < gfx_window_buttons_left(window) && y < window->y + gfx_window_inner_top(window)){
         window->is_moving.state = GFX_WINDOW_MOVING;
         window->is_moving.x = x - window->x;
         window->is_moving.y = y - window->y;
