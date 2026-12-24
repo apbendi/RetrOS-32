@@ -414,7 +414,7 @@ WINDOW_LINE = re.compile(r'wm_log_windows\(\): (\d+) "(.*)" x=(\d+) y=(\d+) w=(\
 # only its bar, its last rows (GFX_TASKBAR_HEIGHT in include/gfx/composition.h), takes them. This ignores an open Start menu.
 TASKBAR_BAR = 32
 
-# A title bar's height, and how much of its right end the maximize, minimize and close buttons can take
+# A title bar's height, and how much of its right end the minimize, maximize and close buttons can take
 # (GFX_WINDOW_TITLE_HEIGHT in include/gfx/window.h, and gfx_window_button_rect in graphics/window.c)
 TITLE_HEIGHT = 20
 TITLE_BUTTONS = 50
@@ -458,7 +458,7 @@ def takes_click(w, x, y):
 def title_bar_point(windows, target):
     """A point on target's title bar that no window in front of it covers, or None.
     Clicking a title bar brings the window to the front without sending the app a click.
-    The maximize, minimize and close buttons take its right end."""
+    The minimize, maximize and close buttons take its right end."""
     if "no-title-bar" in target["flags"]:
         return None
     y = target["y"] + TITLE_HEIGHT // 2

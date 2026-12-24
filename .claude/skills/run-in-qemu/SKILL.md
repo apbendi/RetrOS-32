@@ -80,7 +80,7 @@ $Q stop
 
   For windows, use `windows`: it prints each window's rectangle and a point to click.
   - `x`, `y`, `w` and `h` are the window's rectangle, frame included. Its title bar is the first `TITLE_HEIGHT` rows (in `qctl.py`).
-  - The maximize, minimize and close buttons take the title bar's last `TITLE_BUTTONS` pixels.
+  - The minimize, maximize and close buttons take the title bar's last `TITLE_BUTTONS` pixels.
   - The taskbar is a transparent window across the bottom of the screen. Only its bar, the last 32 rows, takes clicks.
 - **Each command takes a few hundred milliseconds.** That's fine for checking behaviour, but it can't judge smoothness, flicker or how something feels. Leave that to the human.
 

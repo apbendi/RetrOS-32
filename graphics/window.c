@@ -59,7 +59,9 @@ static struct window_ops default_window_ops = {
 /* The buttons' symbols, a byte for each row, its highest bit on the left */
 #define GFX_WINDOW_SYMBOL_SIZE 8
 static const uint8_t exit_symbol[GFX_WINDOW_SYMBOL_SIZE] =     { 0xC3, 0xE7, 0x7E, 0x3C, 0x3C, 0x7E, 0xE7, 0xC3 };
-static const uint8_t minimize_symbol[GFX_WINDOW_SYMBOL_SIZE] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF };
+/* The minimize button's line is at the top, where only the title bar will be left, and at the bottom once it is */
+static const uint8_t minimize_symbol[GFX_WINDOW_SYMBOL_SIZE] = { 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+static const uint8_t open_symbol[GFX_WINDOW_SYMBOL_SIZE] =     { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF };
 static const uint8_t maximize_symbol[GFX_WINDOW_SYMBOL_SIZE] = { 0xFF, 0xFF, 0x81, 0x81, 0x81, 0x81, 0x81, 0xFF };
 /* On a maximized window's maximize button: one window over another */
 static const uint8_t restore_symbol[GFX_WINDOW_SYMBOL_SIZE] =  { 0x3F, 0x3F, 0x21, 0xFD, 0xFD, 0x87, 0x84, 0xFC };
@@ -76,18 +78,6 @@ static struct window_draw_ops default_window_draw_ops = {
     .image = &kernel_gfx_draw_image
 };
 
-/**
- * Where a title bar button is on the screen. Drawing and clicks both use it, so they agree. The buttons are at the title
- * bar's right end: maximize, minimize and exit.
- */
-static struct gfx_rect gfx_window_button_rect(struct window* window, window_button_t button)
-{
-    int from_right = button == GFX_WINDOW_EXIT_BUTTON ? 0 : button == GFX_WINDOW_MINIMIZE_BUTTON ? 1 : 2;
-    int x = window->x + window->width - GFX_WINDOW_BUTTON_INSET - GFX_WINDOW_BUTTON_SIZE - from_right*(GFX_WINDOW_BUTTON_SIZE + GFX_WINDOW_BUTTON_GAP);
-    int y = window->y + GFX_WINDOW_BUTTON_INSET;
-    return (struct gfx_rect){ x, y, x + GFX_WINDOW_BUTTON_SIZE, y + GFX_WINDOW_BUTTON_SIZE };
-}
-
 /* Whether the window's title bar has the button. One that can't be resized has no maximize button. */
 static bool_t gfx_window_has_button(struct window* window, window_button_t button)
 {
@@ -97,12 +87,33 @@ static bool_t gfx_window_has_button(struct window* window, window_button_t butto
     return button != GFX_WINDOW_MAXIMIZE_BUTTON || window->is_resizable;
 }
 
+/* The title bar's buttons, from left to right. A window may have only some of them (gfx_window_has_button). */
+#define GFX_WINDOW_BUTTONS 3
+static const window_button_t title_bar_buttons[GFX_WINDOW_BUTTONS] = {
+    GFX_WINDOW_MINIMIZE_BUTTON, GFX_WINDOW_MAXIMIZE_BUTTON, GFX_WINDOW_EXIT_BUTTON
+};
+
+/**
+ * Where a title bar button is on the screen. Drawing and clicks both use it, so they agree. The buttons are at the title
+ * bar's right end, and one the window doesn't have leaves no space.
+ */
+static struct gfx_rect gfx_window_button_rect(struct window* window, window_button_t button)
+{
+    int from_right = 0;
+    for (int i = GFX_WINDOW_BUTTONS-1; i >= 0 && title_bar_buttons[i] != button; i--){
+        if(gfx_window_has_button(window, title_bar_buttons[i])) from_right++;
+    }
+
+    int x = window->x + window->width - GFX_WINDOW_BUTTON_INSET - GFX_WINDOW_BUTTON_SIZE - from_right*(GFX_WINDOW_BUTTON_SIZE + GFX_WINDOW_BUTTON_GAP);
+    int y = window->y + GFX_WINDOW_BUTTON_INSET;
+    return (struct gfx_rect){ x, y, x + GFX_WINDOW_BUTTON_SIZE, y + GFX_WINDOW_BUTTON_SIZE };
+}
+
 /* Where the title bar's buttons start, on the screen: left of it, the title bar is for the title and for dragging */
 static int gfx_window_buttons_left(struct window* window)
 {
-    static const window_button_t buttons[] = { GFX_WINDOW_MAXIMIZE_BUTTON, GFX_WINDOW_MINIMIZE_BUTTON, GFX_WINDOW_EXIT_BUTTON };
-    for (int i = 0; i < 3; i++){
-        if(gfx_window_has_button(window, buttons[i])) return gfx_window_button_rect(window, buttons[i]).x0;
+    for (int i = 0; i < GFX_WINDOW_BUTTONS; i++){
+        if(gfx_window_has_button(window, title_bar_buttons[i])) return gfx_window_button_rect(window, title_bar_buttons[i]).x0;
     }
     return window->x + window->width;
 }
@@ -348,8 +359,8 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         }
     }
 
+    gfx_draw_window_button(buffer, window, GFX_WINDOW_MINIMIZE_BUTTON, HAS_FLAG(window->flags, GFX_IS_HIDDEN) ? open_symbol : minimize_symbol);
     gfx_draw_window_button(buffer, window, GFX_WINDOW_MAXIMIZE_BUTTON, window->is_maximized.state ? restore_symbol : maximize_symbol);
-    gfx_draw_window_button(buffer, window, GFX_WINDOW_MINIMIZE_BUTTON, minimize_symbol);
     gfx_draw_window_button(buffer, window, GFX_WINDOW_EXIT_BUTTON, exit_symbol);
 }
 
@@ -455,11 +466,10 @@ static int gfx_window_resize(struct window* w, int width, int height)
 /* The title bar button at x, y on the screen */
 static window_button_t gfx_window_button_at(struct window* window, int x, int y)
 {
-    static const window_button_t buttons[] = { GFX_WINDOW_EXIT_BUTTON, GFX_WINDOW_MINIMIZE_BUTTON, GFX_WINDOW_MAXIMIZE_BUTTON };
-    for (int i = 0; i < 3; i++){
-        struct gfx_rect rect = gfx_window_button_rect(window, buttons[i]);
-        if(gfx_window_has_button(window, buttons[i]) && x >= rect.x0 && x < rect.x1 && y >= rect.y0 && y < rect.y1){
-            return buttons[i];
+    for (int i = 0; i < GFX_WINDOW_BUTTONS; i++){
+        struct gfx_rect rect = gfx_window_button_rect(window, title_bar_buttons[i]);
+        if(gfx_window_has_button(window, title_bar_buttons[i]) && x >= rect.x0 && x < rect.x1 && y >= rect.y0 && y < rect.y1){
+            return title_bar_buttons[i];
         }
     }
     return GFX_WINDOW_NO_BUTTON;
