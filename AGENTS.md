@@ -360,6 +360,7 @@ Syscalls run with interrupts enabled, so they can be preempted.
 - **No focused window,** as on an empty workspace: keys are dropped.
 
 **Mouse:** the window manager remembers which window got the press (`pressed_window`). A release always goes to that window, but it only counts as a click if the cursor is still over it. Clicks are handled at the cursor's arrow tip (`VESA_CURSOR_HOTSPOT_X`/`_Y`).
+- **A press on the desktop** belongs to no window until it's released, so dragging it into a window doesn't press or click there (#221).
 - **Reading it:** the driver queues each change of the buttons, folding the moves in between into the newest state, and `ws_draw` handles every queued state each frame (`mouse_get_event`). So a press and release within one long frame still make a click.
 - **Clicks:** `GFX_EVENT_MOUSE` is a click, at `data`, `data2` in the window's content. It's sent on the release, if the press was on the content too, not on the title bar or the grip.
 - **Title bar buttons** (close, minimize, maximize) act only on a release over the button the press was on (`pressed_button`, set in `gfx_default_mouse_down`, checked in `gfx_default_click`). So a drag from the content, or from another button, that ends on one does nothing; before, a selection or scroll bar drag released on the close button closed the window.
@@ -367,7 +368,7 @@ Syscalls run with interrupts enabled, so they can be preempted.
   - `GFX_EVENT_MOUSE_DOWN` where the press was;
   - `GFX_EVENT_MOUSE_MOVE` each frame the mouse has moved while the button is held, wherever the mouse is;
   - `GFX_EVENT_MOUSE_UP` where the button comes up, then the click if that's over the window.
-- **Presses elsewhere:** a window made with `GFX_NOTIFY_OUTSIDE_PRESS` gets a `GFX_EVENT_PRESS_OUTSIDE` when the button goes down on another window, the desktop or a transparent part of its own. The taskbar closes its menu on it (#21). It repeats while a press on the desktop is held, so handling it again must do nothing.
+- **Presses elsewhere:** a window made with `GFX_NOTIFY_OUTSIDE_PRESS` gets a `GFX_EVENT_PRESS_OUTSIDE` when the button goes down on another window, the desktop or a transparent part of its own. The taskbar closes its menu on it (#21).
 - **Coordinates** are relative to the content, so a move or release outside the window is negative or past its size: read `data` and `data2` as `int16_t`.
 - **Modifiers:** `flags` has the modifier keys held, as on a key, so Shift+click is a press with `KEY_MOD_SHIFT`.
 - **Double and triple clicks:** a press on the same window within `WM_MULTI_CLICK_MS`, 500 ms, and `WM_MULTI_CLICK_DISTANCE`, 4 pixels, of the last one counts one more, up to 3, then starts again. `GFX_EVENT_CLICKS(flags)` gives a press's count. The window manager keeps the last press's window (`click_window`), which `ws_remove` clears.

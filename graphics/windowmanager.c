@@ -519,8 +519,13 @@ static int wm_default_mouse_event(struct windowmanager* wm, int x, int y, char f
         return ERROR_OK;
     }
 
-    /* Before returning for the desktop. mouse_state stays 0 for a press there, so it's sent again while that's held. */
-    if((flags & MOUSE_LEFT) && wm->mouse_state == 0){
+    /**
+     * A press is only the button going down, wherever that is. One on the desktop is over no window, and stays that way
+     * until it's released: dragged into a window, it isn't a press there (#221).
+     */
+    bool_t press = (flags & MOUSE_LEFT) && wm->mouse_state == 0;
+    if(press){
+        wm->mouse_state = 1;
         __wm_notify_outside_press(wm, window);
     }
 
@@ -529,9 +534,7 @@ static int wm_default_mouse_event(struct windowmanager* wm, int x, int y, char f
     }
 
     /* on click when left mouse down */
-    if((flags & MOUSE_LEFT) && wm->mouse_state == 0){
-        wm->mouse_state = 1;
-
+    if(press){
         /**
          * The window may have been destroyed since the walk above found it. Then it's waiting to be freed (#16),
          * so don't keep a pointer to it past this frame. ws_remove sets removed and clears pressed_window with
