@@ -66,9 +66,9 @@ int gfx_input_draw(struct window* w, struct gfx_input_manager* input)
         }
 
         if(in->buffer_size > 0){
-            w->draw->text(w, in->x+2, in->y+2,  in->buffer, 0x17);
+            w->draw->text(w, in->x+2, in->y+2,  in->buffer, COLOR_INK);
         } else {
-            w->draw->text(w, in->x+2, in->y+2,  in->placeholder, 0x17);
+            w->draw->text(w, in->x+2, in->y+2,  in->placeholder, COLOR_FACE_TEXT_QUIET);
         }
     }
 
