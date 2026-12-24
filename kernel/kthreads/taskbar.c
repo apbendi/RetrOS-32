@@ -29,16 +29,23 @@
 
 /* The Start button, its icon included, as it's drawn. It also takes clicks from there to the screen's corner. */
 #define TASKBAR_START_X 4
-#define TASKBAR_START_Y 4
-#define TASKBAR_START_WIDTH 86
-#define TASKBAR_START_HEIGHT 16
+#define TASKBAR_START_Y 5
+#define TASKBAR_START_WIDTH 120
+#define TASKBAR_START_HEIGHT 24
 
 #define TASKBAR_MENU_X TASKBAR_START_X
-#define TASKBAR_MENU_WIDTH 100
+#define TASKBAR_MENU_WIDTH 152
 #define TASKBAR_MENU_PADDING 4
-#define TASKBAR_ITEM_HEIGHT 16
+#define TASKBAR_ITEM_HEIGHT 24
 /* The space a divider takes above its item */
 #define TASKBAR_DIVIDER_HEIGHT 6
+
+/* In the Start button and the menu's items, how far the icon and the name are from the left */
+#define TASKBAR_ICON_X 8
+#define TASKBAR_NAME_X 32
+#define TASKBAR_ICON_SIZE 16
+/* How far down something is, to be centered in a height */
+#define TASKBAR_CENTER(height, size) (((height) - (size)) / 2)
 
 /* prototypes to callbacks */
 static void __callback taskbar_terminal();
@@ -163,8 +170,8 @@ static void taskbar_open_menu(struct window* w)
             w->draw->rect(w, left, top - TASKBAR_DIVIDER_HEIGHT/2, item_width, 1, COLOR_FACE_LIGHT);
         }
         w->draw->box(w, left, top, item_width, TASKBAR_ITEM_HEIGHT, COLOR_FACE);
-        w->draw->image(w, left, top, icon_get(taskbar_items[i].icon));
-        w->draw->text(w, left + 20, top + 4, taskbar_items[i].name, COLOR_INK);
+        w->draw->image(w, x + TASKBAR_ICON_X, top + TASKBAR_CENTER(TASKBAR_ITEM_HEIGHT, TASKBAR_ICON_SIZE), icon_get(taskbar_items[i].icon));
+        w->draw->text(w, x + TASKBAR_NAME_X, top + TASKBAR_CENTER(TASKBAR_ITEM_HEIGHT, 8), taskbar_items[i].name, COLOR_INK);
     }
 
     taskbar_menu_open = true;
@@ -226,12 +233,13 @@ static void __kthread_entry taskbar(void)
     w->draw->rect(w, 0, bar_y, vbe_info->width, 1, COLOR_INK);
     w->draw->rect(w, 0, bar_y+1, vbe_info->width, 1, COLOR_FACE_LIGHT);
 
-    /* The Start button: its icon, then its name on the button's face */
+    /* The Start button, with its icon and name on its face */
     int start_y = bar_y + TASKBAR_START_Y;
-    gfx_button(TASKBAR_START_X + 20, start_y, TASKBAR_START_WIDTH - 20, TASKBAR_START_HEIGHT, "Start");
-    w->draw->image(w, TASKBAR_START_X + 4, start_y, icon_get("menu_16"));
+    gfx_button(TASKBAR_START_X, start_y, TASKBAR_START_WIDTH, TASKBAR_START_HEIGHT, "");
+    w->draw->text(w, TASKBAR_START_X + TASKBAR_NAME_X, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8), "Start", COLOR_INK);
+    w->draw->image(w, TASKBAR_START_X + TASKBAR_ICON_X, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, TASKBAR_ICON_SIZE), icon_get("menu_16"));
 
-    w->draw->image(w, timedate_x - 20, start_y, icon_get("wlan_16"));
+    w->draw->image(w, timedate_x - 20, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, TASKBAR_ICON_SIZE), icon_get("wlan_16"));
 
     /* Minute of the last clock redraw, -1 to draw right away */
     int last_minute = -1;
@@ -261,8 +269,8 @@ static void __kthread_entry taskbar(void)
             time_format_time(time_text, sizeof(time_text), &time, false);
             time_format_date(date_text, sizeof(date_text), &time, TIME_DATE_LONG);
 
-            w->draw->rect(w, timedate_x, start_y + 4, timedate_length*8, 10, COLOR_FACE);
-            w->draw->textf(w, timedate_x, start_y + 4, COLOR_INK, "%s %s", time_text, date_text);
+            w->draw->rect(w, timedate_x, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8), timedate_length*8, 10, COLOR_FACE);
+            w->draw->textf(w, timedate_x, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8), COLOR_INK, "%s %s", time_text, date_text);
             changed = true;
         }
 

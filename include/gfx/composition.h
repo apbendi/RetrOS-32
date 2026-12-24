@@ -14,7 +14,7 @@ void gfx_composition_redraw(void);
 void gfx_composition_wake(void);
 
 /* The taskbar's bar, along the bottom of the screen, its edge included. Maximized windows end above it. */
-#define GFX_TASKBAR_HEIGHT 22
+#define GFX_TASKBAR_HEIGHT 32
 int gfx_set_taskbar(pid_t pid);
 
 struct wm_window_info;

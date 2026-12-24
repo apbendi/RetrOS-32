@@ -412,7 +412,7 @@ WINDOW_LINE = re.compile(r'wm_log_windows\(\): (\d+) "(.*)" x=(\d+) y=(\d+) w=(\
 
 # The taskbar is a transparent window across the bottom of the screen. Clicks go through its transparent pixels, so
 # only its bar, its last rows (GFX_TASKBAR_HEIGHT in include/gfx/composition.h), takes them. This ignores an open Start menu.
-TASKBAR_BAR = 22
+TASKBAR_BAR = 32
 
 
 def list_windows():

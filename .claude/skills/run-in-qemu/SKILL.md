@@ -23,8 +23,8 @@ $Q shell "exec -d /bin/graphs.o"      # bring the shell to the front, type the c
 $Q wait "Created new window for /bin/graphs" --timeout 10
 $Q log                                # serial lines since that last action, without window-focus noise
 $Q shot                               # saves .qemu/shot-HHMMSS.png and prints the path; Read it to look
-$Q click 30 758                       # open the Start menu
-$Q click 50 530                       # ...and pick Finder
+$Q click 60 753                       # open the Start menu
+$Q click 60 420                       # ...and pick Finder
 $Q stop
 ```
 
@@ -75,13 +75,13 @@ $Q stop
 
   | What | X, Y |
   |---|---|
-  | Start | 30, 758 |
-  | Start menu items | x 50; y 514 Terminal, 530 Finder, 546 SysInfo, 562 Editor, 578 Cube, 594 Colors, 610 Clock, 626 Calc, 642 Users, 658 Wolfstein, 680 Readme, 696 About, 718 Reboot, 734 Shutdown |
+  | Start | 60, 753 |
+  | Start menu items | x 60; y 396 Terminal, 420 Finder, 444 SysInfo, 468 Editor, 492 Cube, 516 Colors, 540 Clock, 564 Calc, 588 Users, 612 Wolfstein, 642 Readme, 666 About, 696 Reboot, 720 Shutdown |
 
   For windows, use `windows`: it prints each window's rectangle and a point to click.
   - `x`, `y`, `w` and `h` are the window's outer rectangle. Its title bar starts 4 px above `y` and is 12 px tall.
   - The maximize, minimize and close buttons take the title bar from `x+w-40` rightwards.
-  - The taskbar is a transparent window across the bottom of the screen. Only its bar, the last 22 rows, takes clicks.
+  - The taskbar is a transparent window across the bottom of the screen. Only its bar, the last 32 rows, takes clicks.
 - **Each command takes a few hundred milliseconds.** That's fine for checking behaviour, but it can't judge smoothness, flicker or how something feels. Leave that to the human.
 
 ## Repeating an action until something fails
