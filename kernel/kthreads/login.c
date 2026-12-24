@@ -120,8 +120,8 @@ void __kthread_entry login()
     w->draw->box(w, 10, 10, 275-20, 100-20, COLOR_PAPER);
 
     /* draw text */
-    w->draw->text(w, 10+10, 10+10,  "Welcome to RetrOS", 0x0);
-    //w->draw->text(w, 10+10, 10+10+10,  "Please login", 0x0);
+    w->draw->text(w, 10+10, 10+10,  "Welcome to RetrOS", COLOR_INK);
+    //w->draw->text(w, 10+10, 10+10+10,  "Please login", COLOR_INK);
 
     gfx_input_manager_add(&input_manager, (struct gfx_input){
         .x = 10+10,
@@ -150,8 +150,8 @@ void __kthread_entry login()
     w->draw->image(w, 275-64-16, 10+20+5, &computer_icon);
 
     /* draw memory info */
-    w->draw->textf(w, 10+10, 10+10+10+10+20+10,0x0,"Memory: %d %s", unit.size, unit.unit);
-    w->draw->textf(w, 10+10, 10+10+10+10+20+10+10, 0x0, "Extended Memory: %d %s", unit2.size, unit2.unit);
+    w->draw->textf(w, 10+10, 10+10+10+10+20+10, COLOR_INK, "Memory: %d %s", unit.size, unit.unit);
+    w->draw->textf(w, 10+10, 10+10+10+10+20+10+10, COLOR_INK, "Extended Memory: %d %s", unit2.size, unit2.unit);
 
     while (1){
         gfx_input_draw(w, &input_manager);

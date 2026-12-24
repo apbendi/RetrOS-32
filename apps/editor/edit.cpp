@@ -390,8 +390,8 @@ static void __editor_new_file_popup_thread(void* arg)
     while (1) {
         popup.drawRect(0, 0, 268, 112, COLOR_BG);
         popup.drawContouredRect(0, 0, 268, 112);
-        popup.drawText(10, 8, "Save File As", COLOR_BLACK);
-        popup.drawText(10, 20, "Path:", COLOR_BLACK);
+        popup.drawText(10, 8, "Save File As", COLOR_INK);
+        popup.drawText(10, 20, "Path:", COLOR_INK);
         popup.drawText(10, 56, "Enter=Save  Esc=Cancel", COLOR_VGA_MEDIUM_DARK_GRAY);
 
         if (status[0] != 0) {
@@ -1302,7 +1302,7 @@ void Editor::drawPrompt()
         shown[shown_len] = 0;
     }
 
-    drawStatusLine(COLOR_BLACK, "%s%s", label, shown);
+    drawStatusLine(COLOR_INK, "%s%s", label, shown);
 
     /* Where drawStatusLine draws the text */
     int x = textStartX();
@@ -1311,7 +1311,7 @@ void Editor::drawPrompt()
 
     if (m_promptFilled && shown_len > 0) {
         gfx_draw_rectangle(x + (label_len * 8), y - 1, shown_len * 8, 10, COLOR_SELECTED);
-        gfx_draw_format_text(x + (label_len * 8), y, COLOR_BLACK, "%s", shown);
+        gfx_draw_format_text(x + (label_len * 8), y, COLOR_INK, "%s", shown);
     }
 
     if (end < max_chars) {
@@ -1523,7 +1523,7 @@ void Editor::reDrawHeader()
     gfx_draw_rectangle(x + 1, 1, 1, face, COLOR_BAR_LIGHT);
     gfx_draw_rectangle(x + w - 1, 1, 1, face, COLOR_BAR_SHADOW);
     gfx_draw_rectangle(x + 1, face, w - 1, 1, COLOR_BAR_SHADOW);
-    gfx_draw_rectangle(x + 1, face + 1, w - 1, 1, COLOR_BLACK);
+    gfx_draw_rectangle(x + 1, face + 1, w - 1, 1, COLOR_INK);
     gfx_draw_rectangle(x + 1, face + 2, w - 1, 1, COLOR_BAR_LIGHT);
 
     for (int button = 0; button < EDITOR_BUTTON_COUNT; button++) {
@@ -1779,7 +1779,7 @@ void Editor::drawTreeToggle(bool pressed)
     int middle = y + ((EDITOR_TREE_TOGGLE_HEIGHT - 2) / 2) + shift;
     for (int column = 0; column < EDITOR_TREE_ARROW_COLUMNS; column++) {
         int half = m_treeCollapsed ? EDITOR_TREE_ARROW_COLUMNS - 1 - column : column;
-        gfx_draw_rectangle(left + column, middle - half, 1, (half * 2) + 1, COLOR_BLACK);
+        gfx_draw_rectangle(left + column, middle - half, 1, (half * 2) + 1, COLOR_INK);
     }
 }
 
@@ -3774,7 +3774,7 @@ static void __editor_help_thread(void* arg)
             help.drawRect(0, 0, EDITOR_HELP_WIDTH, EDITOR_HELP_HEIGHT, COLOR_BAR_FACE);
             help.drawContouredBox(10, 10, EDITOR_HELP_WIDTH - 20, EDITOR_HELP_HEIGHT - 20, COLOR_PAPER);
             for (int row = 0; row < shown && first + row < EDITOR_HELP_ROWS; row++) {
-                help.drawText(12, 12 + (row * 10), editor_help[first + row], COLOR_BLACK);
+                help.drawText(12, 12 + (row * 10), editor_help[first + row], COLOR_INK);
             }
             redraw = false;
         }

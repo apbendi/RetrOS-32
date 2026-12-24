@@ -111,7 +111,7 @@ static struct tab_view {
 #define SECTION(w, x, y, width, height, header)\
     w->draw->box(w, x, y, width, height, COLOR_FACE);\
     w->draw->rect(w, x+6, y-3, strlen(header)*8, 8, COLOR_FACE);\
-    w->draw->text(w, x+6, y-3, header, 0);
+    w->draw->text(w, x+6, y-3, header, COLOR_INK);
 
 static void sysinf_draw_mem(struct window* w, struct tab* tab)
 {
@@ -119,16 +119,16 @@ static void sysinf_draw_mem(struct window* w, struct tab* tab)
     struct memory_map* map = memory_map_get();
     get_mem_info(&info);
 
-    w->draw->text(w, 24, 48, "Kernel", 0);
+    w->draw->text(w, 24, 48, "Kernel", COLOR_INK);
 
     /* Memory map segments */
     char* header = "Map";
     SECTION(w, 24, 48, WIDTH-48, HEIGHT/2-48, header);
 
-    w->draw->textf(w, 30, 45+40, 0,     "Total:        %d MB", map->total / 1024 / 1024);
-    w->draw->textf(w, 30, 45+10, 0,     "Kernel:        %d MB", map->kernel.total / 1024 / 1024);
-    w->draw->textf(w, 30, 45+20, 0,     "Virtual:       %d MB", map->virtual_memory.total / 1024 / 1024);
-    w->draw->textf(w, 30, 45+30, 0,     "Permanent:     %d MB", map->permanent.total / 1024 / 1024);
+    w->draw->textf(w, 30, 45+40, COLOR_INK, "Total:        %d MB", map->total / 1024 / 1024);
+    w->draw->textf(w, 30, 45+10, COLOR_INK, "Kernel:        %d MB", map->kernel.total / 1024 / 1024);
+    w->draw->textf(w, 30, 45+20, COLOR_INK, "Virtual:       %d MB", map->virtual_memory.total / 1024 / 1024);
+    w->draw->textf(w, 30, 45+30, COLOR_INK, "Permanent:     %d MB", map->permanent.total / 1024 / 1024);
 
     char* kernel = "Usage";
     SECTION(w, 24, HEIGHT/2+10, WIDTH-48, HEIGHT/2-48, kernel);
@@ -138,17 +138,17 @@ static void sysinf_draw_mem(struct window* w, struct tab* tab)
     int virtual_usage = (int)(((float)info.virtual_memory.used / (float)info.virtual_memory.total)*100);
     int permanent_usage = (int)(((float)info.permanent.used / (float)info.permanent.total)*100);
 
-    w->draw->box(w, 30, HEIGHT/2+10+10, 100, 10, 0);
+    w->draw->box(w, 30, HEIGHT/2+10+10, 100, 10, COLOR_INK);
     w->draw->rect(w, 31, HEIGHT/2+10+11, kernel_usage, 8, COLOR_VGA_GREEN);
-    w->draw->textf(w, 30, HEIGHT/2+10+10+12, 0, "Kernel: %d%", kernel_usage);
+    w->draw->textf(w, 30, HEIGHT/2+10+10+12, COLOR_INK, "Kernel: %d%", kernel_usage);
 
-    w->draw->box(w, 30, HEIGHT/2+10+10+10+10, 100, 10, 0);
+    w->draw->box(w, 30, HEIGHT/2+10+10+10+10, 100, 10, COLOR_INK);
     w->draw->rect(w, 31, HEIGHT/2+10+10+10+11, virtual_usage, 8, COLOR_VGA_GREEN);
-    w->draw->textf(w, 30, HEIGHT/2+10+10+10+10+12, 0, "Virtual: %d%", virtual_usage);
+    w->draw->textf(w, 30, HEIGHT/2+10+10+10+10+12, COLOR_INK, "Virtual: %d%", virtual_usage);
 
-    w->draw->rect(w, 30, HEIGHT/2+10+10+10+10+10+10, 100, 10, 0);
+    w->draw->rect(w, 30, HEIGHT/2+10+10+10+10+10+10, 100, 10, COLOR_INK);
     w->draw->rect(w, 31, HEIGHT/2+10+10+10+10+10+11, permanent_usage, 8, COLOR_VGA_GREEN);
-    w->draw->textf(w, 30, HEIGHT/2+10+10+10+10+10+10+12, 0, "Permanent: %d%", permanent_usage);
+    w->draw->textf(w, 30, HEIGHT/2+10+10+10+10+10+10+12, COLOR_INK, "Permanent: %d%", permanent_usage);
 
     w->draw->image(w, 175, HEIGHT/2+10+10+10+5, &computer_icon);
 }
@@ -169,21 +169,21 @@ static void sysinf_draw_net(struct window* w, struct tab* tab)
 
     w->draw->image(w, WIDTH/2 + 40, 45+10, icon_get("wlan_32"));
 
-    w->draw->textf(w, 30, 45+10, 0,     "TX:        %d", info.sent);
-    w->draw->textf(w, 30, 45+20, 0,     "RX:        %d", info.recvd);
-    w->draw->textf(w, 30, 45+30, 0,     "Dropped:   %d", info.dropped);
+    w->draw->textf(w, 30, 45+10, COLOR_INK, "TX:        %d", info.sent);
+    w->draw->textf(w, 30, 45+20, COLOR_INK, "RX:        %d", info.recvd);
+    w->draw->textf(w, 30, 45+30, COLOR_INK, "Dropped:   %d", info.dropped);
 
     SECTION(w, 24, HEIGHT/3+10, WIDTH-48, HEIGHT/3-48, "Services");
 
-    w->draw->textf(w, 30, HEIGHT/3+10+10, 0,     "DHCP:          %s", dhcp_state_names[dhcp_get_state()] );
-    w->draw->textf(w, 30, HEIGHT/3+10+20, 0,     "DNS:           %i", dhcp_get_dns());
+    w->draw->textf(w, 30, HEIGHT/3+10+10, COLOR_INK, "DHCP:          %s", dhcp_state_names[dhcp_get_state()] );
+    w->draw->textf(w, 30, HEIGHT/3+10+20, COLOR_INK, "DNS:           %i", dhcp_get_dns());
 
     SECTION(w, 24, (HEIGHT/3+10) + (HEIGHT/3-48)+10, WIDTH-48, 100, "Interface");
 
     struct net_interface** interfaces = net_get_interfaces();
     for (int i = 0; i < 2; i++){ /* we only currently support 2 interfaces */
         if(interfaces[i] == NULL) continue;
-        w->draw->textf(w, 30, (HEIGHT/3+10) + (HEIGHT/3-48)+10+10 + (i*40), 0,     "%s\n. Address:    %i\n. Netmask:    %i\n. Gateway:    %i", interfaces[i]->name, interfaces[i]->ip, ntohl(interfaces[i]->netmask), ntohl(interfaces[i]->gateway));
+        w->draw->textf(w, 30, (HEIGHT/3+10) + (HEIGHT/3-48)+10+10 + (i*40), COLOR_INK, "%s\n. Address:    %i\n. Netmask:    %i\n. Gateway:    %i", interfaces[i]->name, interfaces[i]->ip, ntohl(interfaces[i]->netmask), ntohl(interfaces[i]->gateway));
     }
 }
 
@@ -195,14 +195,14 @@ static void sysinf_draw_disk(struct window* w, struct tab* tab)
     /* Filesystems */
 
     if(!disk_attached()){
-        w->draw->text(w, 24, 48, "No disk attached", 0);
+        w->draw->text(w, 24, 48, "No disk attached", COLOR_INK);
         return;
     }
 
     SECTION(w, 24, 48, WIDTH-48, HEIGHT/3-48, "Disk");
 
-    w->draw->textf(w, 30, 45+10, 0,     "Name:    %s", disk_name());
-    w->draw->textf(w, 30, 45+20, 0,     "Size:    %d MB", disk_size() / 1024 / 1024);
+    w->draw->textf(w, 30, 45+10, COLOR_INK, "Name:    %s", disk_name());
+    w->draw->textf(w, 30, 45+20, COLOR_INK, "Size:    %d MB", disk_size() / 1024 / 1024);
 
 
     SECTION(w, 24, HEIGHT/3+10, WIDTH-48, HEIGHT/3-48, "MBR");
@@ -210,8 +210,8 @@ static void sysinf_draw_disk(struct window* w, struct tab* tab)
     struct mbr* mbr = mbr_get();
     for(int i = 0; i < 4; i++){
         if(mbr->part[i].type == 0) continue;        
-        w->draw->textf(w, 30, HEIGHT/3+10+10, 0,     "%s", mbr_partition_type_string(mbr->part[i].type));
-        w->draw->textf(w, 30, HEIGHT/3+10+20, 0,     "LBA %d to %d", mbr->part[i].lba_start, mbr->part[i].lba_start + mbr->part[i].num_sectors);
+        w->draw->textf(w, 30, HEIGHT/3+10+10, COLOR_INK, "%s", mbr_partition_type_string(mbr->part[i].type));
+        w->draw->textf(w, 30, HEIGHT/3+10+20, COLOR_INK, "LBA %d to %d", mbr->part[i].lba_start, mbr->part[i].lba_start + mbr->part[i].num_sectors);
     }
 
     SECTION(w, 24, (HEIGHT/3+10) + (HEIGHT/3-48)+10, WIDTH-48, 100, "Filesystem");
@@ -223,12 +223,12 @@ static void sysinf_draw_disk(struct window* w, struct tab* tab)
     int usage = total_kb >= 100 ? used_kb / (total_kb / 100) : 0;
     if(usage > 100) usage = 100;
 
-    w->draw->textf(w, 30, (HEIGHT/3+10) + (HEIGHT/3-48)+10+10, 0, "Name:    %s", fs != NULL ? fs->name : "none");
-    w->draw->textf(w, 30, (HEIGHT/3+10) + (HEIGHT/3-48)+10+20, 0, "Usage:   %d/%d KB", used_kb, total_kb);
+    w->draw->textf(w, 30, (HEIGHT/3+10) + (HEIGHT/3-48)+10+10, COLOR_INK, "Name:    %s", fs != NULL ? fs->name : "none");
+    w->draw->textf(w, 30, (HEIGHT/3+10) + (HEIGHT/3-48)+10+20, COLOR_INK, "Usage:   %d/%d KB", used_kb, total_kb);
 
-    w->draw->box(w, 30, (HEIGHT/3+10) + (HEIGHT/3-48)+10+30, 100, 10, 0);
+    w->draw->box(w, 30, (HEIGHT/3+10) + (HEIGHT/3-48)+10+30, 100, 10, COLOR_INK);
     w->draw->rect(w, 31, (HEIGHT/3+10) + (HEIGHT/3-48)+10+31, usage, 8, COLOR_VGA_GREEN);
-    w->draw->textf(w, 30+109, (HEIGHT/3+10) + (HEIGHT/3-48)+10+31, 0, "%d%", usage);
+    w->draw->textf(w, 30+109, (HEIGHT/3+10) + (HEIGHT/3-48)+10+31, COLOR_INK, "%d%", usage);
 }
 
 static void sysinf_draw_dev(struct window* w, struct tab* tab)
@@ -258,20 +258,20 @@ static void sysinf_draw_dev(struct window* w, struct tab* tab)
         int y_device_info = y_device + 12;
 
         /* Draw the device name */
-        w->draw->textf(w, 35+18, y_device, 0, "%s (%s)", pci_get_class_name(&devices[i]), pci_get_vendor_name(&devices[i]));
+        w->draw->textf(w, 35+18, y_device, COLOR_INK, "%s (%s)", pci_get_class_name(&devices[i]), pci_get_vendor_name(&devices[i]));
         w->draw->image(w, 35, y_device-4, icon);
 
         /* Draw additional device information */
-        w->draw->textf(w, 53, y_device_info, 0, "%s", pci_get_device_name(&devices[i]));
+        w->draw->textf(w, 53, y_device_info, COLOR_INK, "%s", pci_get_device_name(&devices[i]));
 
         /* Draw tree lines */
         /* Horizontal line from icon to text */
-        w->draw->line(w, y_device + 4, 30, y_device+4, 35,0);
-        w->draw->line(w, y_device_info + 4, 30, y_device_info+4, 50,0);
+        w->draw->line(w, y_device + 4, 30, y_device+4, 35, COLOR_INK);
+        w->draw->line(w, y_device_info + 4, 30, y_device_info+4, 50, COLOR_INK);
         
         /* Check if it's not the last device to draw a vertical line */
         if (i < 24 ) {
-            w->draw->line(w, y_device + 4, 30, y_device + 4 + 24, 30,0);
+            w->draw->line(w, y_device + 4, 30, y_device + 4 + 24, 30, COLOR_INK);
         }
     }
 
@@ -287,9 +287,9 @@ static void sysinf_draw_display(struct window* w, struct tab* tab)
     /* Display */
     SECTION(w, 24, 48, WIDTH-48, HEIGHT/3-48, "Display");
 
-    w->draw->textf(w, 30, 45+10, 0,     "Width:    %d", info.width);
-    w->draw->textf(w, 30, 45+20, 0,     "Height:   %d", info.height);
-    w->draw->textf(w, 30, 45+30, 0,     "Depth:    %d", info.bpp);
+    w->draw->textf(w, 30, 45+10, COLOR_INK, "Width:    %d", info.width);
+    w->draw->textf(w, 30, 45+20, COLOR_INK, "Height:   %d", info.height);
+    w->draw->textf(w, 30, 45+30, COLOR_INK, "Depth:    %d", info.bpp);
 
 
     w->draw->image(w, WIDTH/2 + 40, 45+10, icon_get("screen_32"));
@@ -311,7 +311,7 @@ static void sysinf_draw_tab(struct window* w, struct tab* tab)
     if(!tab->active){
         w->draw->box(w, tab->x, tab->y, tab->width, 20, COLOR_FACE);
     }
-    w->draw->text(w, tab->x + 5, tab->y + 5, tab->name, 0);
+    w->draw->text(w, tab->x + 5, tab->y + 5, tab->name, COLOR_INK);
     
     if(!tab->active) return;
     switch(tab->type){
@@ -344,7 +344,7 @@ static void sysinf_draw(struct window* w)
     }
 
     /* draw the bottom text */
-    w->draw->textf(w, 12, HEIGHT-10, 0, "Kernel: %s", KERNEL_VERSION);
+    w->draw->textf(w, 12, HEIGHT-10, COLOR_INK, "Kernel: %s", KERNEL_VERSION);
 }
 
 static void sysinf_click_event(struct window* w, int x, int y)

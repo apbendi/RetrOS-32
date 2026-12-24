@@ -219,13 +219,13 @@ static void taskbar_hdr_event(struct window* w, struct taskbar_header* header, i
 
         w->draw->rect(w, header->x, header->y+20, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_FACE);
         /* bottom */
-        w->draw->rect(w, header->x, header->y+21+TASKBAR_EXT_OPT_HEIGHT-2, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_VGA_DARK_GRAY);
+        w->draw->rect(w, header->x, header->y+21+TASKBAR_EXT_OPT_HEIGHT-2, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_INK);
         w->draw->rect(w, header->x, header->y+20+TASKBAR_EXT_OPT_HEIGHT-2, TASKBAR_EXT_OPT_WIDTH, 1, COLOR_FACE_SHADOW);
 
-        w->draw->rect(w, header->x, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_VGA_DARK_GRAY);
+        w->draw->rect(w, header->x, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_INK);
         w->draw->rect(w, header->x+1, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT-1, COLOR_FACE);
 
-        w->draw->rect(w, header->x+TASKBAR_EXT_OPT_WIDTH-1, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_VGA_DARK_GRAY);
+        w->draw->rect(w, header->x+TASKBAR_EXT_OPT_WIDTH-1, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_INK);
         w->draw->rect(w, header->x+TASKBAR_EXT_OPT_WIDTH-2, header->y+20, 1, TASKBAR_EXT_OPT_HEIGHT, COLOR_FACE_SHADOW);
         
         header->extended = true;
@@ -240,7 +240,7 @@ static void taskbar_hdr_event(struct window* w, struct taskbar_header* header, i
                 w->draw->image(w, header->x+4, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 4,
                     icon_get(header->options[j].icon));
             }
-            w->draw->text(w, header->x+24, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 8, header->options[j].name, COLOR_BLACK);
+            w->draw->text(w, header->x+24, header->y+20 + (j*TASKBAR_OPTIONS_HEIGHT) + 8, header->options[j].name, COLOR_INK);
         }
     }
 }
@@ -325,7 +325,7 @@ static void __kthread_entry taskbar(void)
     }
 
     w->ops->move(w, 0, 0);
-    w->draw->rect(w, 0, TASKBAR_HEIGHT+1, vbe_info->width, 1, COLOR_VGA_DARK_GRAY);
+    w->draw->rect(w, 0, TASKBAR_HEIGHT+1, vbe_info->width, 1, COLOR_INK);
     w->draw->rect(w, 0, 0, vbe_info->width, 2, 0xf);
 
     struct time time;
@@ -338,7 +338,7 @@ static void __kthread_entry taskbar(void)
     w->draw->rect(w, 0, 1, vbe_info->width, TASKBAR_HEIGHT, COLOR_FACE);
     w->draw->rect(w, 0, 0, vbe_info->width, 2, COLOR_FACE);
     w->draw->rect(w, 0, TASKBAR_HEIGHT, vbe_info->width, 1, COLOR_FACE_SHADOW);
-    w->draw->rect(w, 0, TASKBAR_HEIGHT+1, vbe_info->width, 1, 0);
+    w->draw->rect(w, 0, TASKBAR_HEIGHT+1, vbe_info->width, 1, COLOR_INK);
 
     /* print text for all headers */
     for (int i = 0; i < TASKBAR_MAX_HEADERS; i++){
@@ -378,7 +378,7 @@ static void __kthread_entry taskbar(void)
             time_format_date(date_text, sizeof(date_text), &time, TIME_DATE_LONG);
 
             w->draw->rect(w, timedate_x, 5, timedate_length*8, 10, COLOR_FACE);
-            w->draw->textf(w, timedate_x, 5, COLOR_BLACK, "%s %s", time_text, date_text);
+            w->draw->textf(w, timedate_x, 5, COLOR_INK, "%s %s", time_text, date_text);
             changed = true;
         }
 

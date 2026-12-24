@@ -117,17 +117,17 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         int width = window->resize ? window->pending_size.width+16 : window->width;
         int height = window->resize ? window->pending_size.height+16 : window->height;
 
-        vesa_striped_line_horizontal(buffer, window->x, window->y, width, COLOR_VGA_DARKEST_GRAY, 2);
+        vesa_striped_line_horizontal(buffer, window->x, window->y, width, COLOR_INK, 2);
         vesa_striped_line_horizontal(buffer, window->x+2, window->y, width-2, COLOR_VGA_LIGHTEST_GRAY, 4);
         
         /* Bottom and right edges go on the window's last row and column, not past them, so they stay on screen */
-        vesa_striped_line_horizontal(buffer, window->x, window->y+height-1, width, COLOR_VGA_DARKEST_GRAY, 2);
+        vesa_striped_line_horizontal(buffer, window->x, window->y+height-1, width, COLOR_INK, 2);
         vesa_striped_line_horizontal(buffer, window->x+2, window->y+height-1, width-2, COLOR_VGA_LIGHTEST_GRAY, 4);
 
-        vesa_striped_line_vertical(buffer, window->x, window->y, height, COLOR_VGA_DARKEST_GRAY, 2);
+        vesa_striped_line_vertical(buffer, window->x, window->y, height, COLOR_INK, 2);
         vesa_striped_line_vertical(buffer, window->x, window->y+2, height-2, COLOR_VGA_LIGHTEST_GRAY, 4);
 
-        vesa_striped_line_vertical(buffer, window->x+width-1, window->y, height, COLOR_VGA_DARKEST_GRAY, 2);
+        vesa_striped_line_vertical(buffer, window->x+width-1, window->y, height, COLOR_INK, 2);
         vesa_striped_line_vertical(buffer, window->x+width-1, window->y+2, height-2, COLOR_VGA_LIGHTEST_GRAY, 4);
 
         return;
@@ -171,7 +171,7 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         color_t header_text_color = window->in_focus ? 0x0f : COLOR_VGA_LIGHT_GRAY;
 #else 
         color_t header_color = theme->window.background;
-        color_t header_text_color = window->in_focus ? 0x00 : COLOR_FACE_TEXT_QUIET;
+        color_t header_text_color = window->in_focus ? COLOR_INK : COLOR_FACE_TEXT_QUIET;
 #endif // __WINDOWS_95
 
         vesa_fillrect(buffer, window->x+6, window->y-4, window->width-10, 12, header_color);
@@ -230,16 +230,16 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         /* full screen */
         if(window->is_resizable){    
             vesa_inner_box(buffer, window->x+window->width-46+6,  window->y-3, 10, 9, theme->window.background);
-            vesa_write_str(buffer, window->x+window->width-44+6,  window->y-2, "^", COLOR_VGA_DARK_GRAY);
+            vesa_write_str(buffer, window->x+window->width-44+6,  window->y-2, "^", COLOR_INK);
         }
 
         /* Minimize */
         vesa_inner_box(buffer, window->x+window->width-34+6,  window->y-3, 10, 9, theme->window.background);
-        vesa_write_str(buffer, window->x+window->width-32+6,  window->y-2, "-", COLOR_VGA_DARK_GRAY);
+        vesa_write_str(buffer, window->x+window->width-32+6,  window->y-2, "-", COLOR_INK);
 
         /* Exit */
         vesa_inner_box(buffer, window->x+window->width-22+6,  window->y-3, 10, 9, theme->window.background);
-        vesa_write_str(buffer, window->x+window->width-20+6,  window->y-2, "X", COLOR_VGA_DARK_GRAY);
+        vesa_write_str(buffer, window->x+window->width-20+6,  window->y-2, "X", COLOR_INK);
     }
 
     return;

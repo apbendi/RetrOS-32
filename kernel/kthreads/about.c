@@ -22,7 +22,7 @@
 #define SECTION(w, x, y, width, height, header)\
     w->draw->box(w, x, y, width, height, COLOR_FACE);\
     w->draw->rect(w, x+6, y-3, strlen(header)*8, 8, COLOR_FACE);\
-    w->draw->text(w, x+6, y-3, header, 0);
+    w->draw->text(w, x+6, y-3, header, COLOR_INK);
 
 void __kthread_entry about(int argc, char* argv[])
 {
@@ -45,11 +45,11 @@ void __kthread_entry about(int argc, char* argv[])
     w->draw->image(w, (WIDTH/2) - (logo->width/2), 30, logo);
 
     /* about page information from kernel.h */
-    w->draw->textf(w, 16, 150, COLOR_BLACK,  "Kernel:   %s", KERNEL_NAME);
-    w->draw->textf(w, 16, 160, COLOR_BLACK,  "Version:  %s", KERNEL_VERSION);
-    w->draw->textf(w, 16, 170, COLOR_BLACK,  "Build:    %s", KERNEL_RELEASE);
-    w->draw->textf(w, 16, 180, COLOR_BLACK,  "Built on: %s",  KERNEL_DATE);
-    w->draw->textf(w, 16, 190, COLOR_BLACK,  "Arch:     %s",  "i386");
+    w->draw->textf(w, 16, 150, COLOR_INK,  "Kernel:   %s", KERNEL_NAME);
+    w->draw->textf(w, 16, 160, COLOR_INK,  "Version:  %s", KERNEL_VERSION);
+    w->draw->textf(w, 16, 170, COLOR_INK,  "Build:    %s", KERNEL_RELEASE);
+    w->draw->textf(w, 16, 180, COLOR_INK,  "Built on: %s",  KERNEL_DATE);
+    w->draw->textf(w, 16, 190, COLOR_INK,  "Arch:     %s",  "i386");
 
     /* Kernel drawing doesn't mark the window changed */
     gfx_commit();
@@ -144,7 +144,7 @@ void __kthread_entry display_note(const char* title, const char** text_array, in
 
         // Draw the text from the provided array
         for (int i = from; i < to && i < num_strings; i++) {
-            w->draw->text(w, 12, 12 + (i - from) * 10, text_array[i], 0);
+            w->draw->text(w, 12, 12 + (i - from) * 10, text_array[i], COLOR_INK);
         }
 
         gfx_commit();

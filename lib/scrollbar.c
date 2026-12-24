@@ -165,7 +165,7 @@ static void scrollbar_paint_arrow(const struct scrollbar* bar, paint_fill_t fill
     int top = y + ((SCROLLBAR_WIDTH - SCROLLBAR_ARROW_ROWS) / 2) + shift;
     for (int row = 0; row < SCROLLBAR_ARROW_ROWS; row++) {
         int half = up ? row : SCROLLBAR_ARROW_ROWS - 1 - row;
-        fill(context, center - half, top + row, (half * 2) + 1, 1, COLOR_BLACK);
+        fill(context, center - half, top + row, (half * 2) + 1, 1, COLOR_INK);
     }
 }
 

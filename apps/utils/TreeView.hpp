@@ -110,7 +110,7 @@ public:
         window->drawContouredBox(boxLeft, boxTop, width - boxLeft - 8, height - boxTop - 8, COLOR_PAPER);
 
         if (titled) {
-            window->drawFormatText(2, 2, COLOR_BLACK, "Tree View");
+            window->drawFormatText(2, 2, COLOR_INK, "Tree View");
         }
         /* Rows count from the first shown, so those scrolled above it are negative */
         int row = -firstRow();
@@ -433,7 +433,7 @@ private:
 
         int len = strlen(text);
         if (len <= max_chars) {
-            gfx_draw_format_text(x, y, COLOR_BLACK, "%s", text);
+            gfx_draw_format_text(x, y, COLOR_INK, "%s", text);
             return;
         }
 
@@ -457,7 +457,7 @@ private:
             clipped[keep] = 0;
         }
 
-        gfx_draw_format_text(x, y, COLOR_BLACK, "%s", clipped);
+        gfx_draw_format_text(x, y, COLOR_INK, "%s", clipped);
     }
 
     void drawIcon(int x, int y, const struct image* icon) {
@@ -778,7 +778,7 @@ private:
                 parent_y,
                 branch_x,
                 current_y + 8,
-                COLOR_BLACK
+                COLOR_INK
             );
 
             /* Draw horizontal line */
@@ -787,7 +787,7 @@ private:
                 current_y + 8,
                 line_to_x,
                 current_y + 8,
-                COLOR_BLACK
+                COLOR_INK
             );
         }
 

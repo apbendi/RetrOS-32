@@ -120,7 +120,7 @@ int gfx_button_ext(int x, int y, int width, int height, char* name, color_t colo
 	// int text_x = x + (width/2) - (text_width/2);
 	// int text_y = y + (height/2) - (text_height/2);
 
-	kernel_gfx_draw_text($process->current->gfx_window, x+4, y+4, name, 0x0);
+	kernel_gfx_draw_text($process->current->gfx_window, x+4, y+4, name, COLOR_INK);
 
 	return 0;
 }

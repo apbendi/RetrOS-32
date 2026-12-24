@@ -249,7 +249,7 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
 - `kernel_gfx_draw_line` treats `x` as the **row** and `y` as the column. Kernel callers pass `(row, column)`.
 - The userspace `gfx_draw_line` in `lib/graphics.c` swaps the coordinates first, so apps pass normal `(x, y)`. Don't swap them again in an app.
 
-**Colors** are indexes into the screen's 256-color palette, in every drawing call, the kernel's and apps', and in images. `colors.h` names some: `COLOR_VGA_*`, `COLOR_BLACK` and `COLOR_WHITE`.
+**Colors** are indexes into the screen's 256-color palette, in every drawing call, the kernel's and apps', and in images. `colors.h` names some: `COLOR_VGA_*`, `COLOR_BLACK` and `COLOR_WHITE`. The interface's text and outlines are `COLOR_INK`, not black.
 - **The palette** is the standard VGA palette with the brand's seven core colors added, `vga_palette` in `lib/palette.c`. The kernel loads it in graphics modes (`vga_load_palette` in `drivers/vbe.c`, called from `gfx_init_framebuffer`), so colors don't depend on the video BIOS or GRUB. Text mode keeps the BIOS's. Host tools compile `lib/palette.c` too.
   - **0–15:** the 16 EGA colors.
   - **16–31:** a gray ramp.

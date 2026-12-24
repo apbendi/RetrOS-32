@@ -41,7 +41,7 @@ struct gfx_theme macos = {
         
         .border = COLOR_FACE_SHADOW,
         .border_accent_light = COLOR_FACE_LIGHT,
-        .border_accent_dark = COLOR_VGA_DARKEST_GRAY,
+        .border_accent_dark = COLOR_INK,
 
         .background = COLOR_FACE,
         .text = COLOR_VGA_MEDIUM_GRAY

@@ -51,7 +51,7 @@ void msgbox_show(struct msgbox* box)
 
 #define BUTTON(x, y, _text) \
     w->draw->box(w, x, y, 50, 20, COLOR_FACE); \
-    w->draw->text(w, x + (25-(strlen(_text)*8)/2) , y + 4, _text, 0);
+    w->draw->text(w, x + (25-(strlen(_text)*8)/2) , y + 4, _text, COLOR_INK);
 
 static void __kthread_entry __msgbox(int argc, char* argv[])
 {
@@ -79,7 +79,7 @@ static void __kthread_entry __msgbox(int argc, char* argv[])
 
     w->draw->rect(w, 0, 0, width, height, COLOR_FACE);
 
-    w->draw->text(w, 44, 32, box->message, 0);
+    w->draw->text(w, 44, 32, box->message, COLOR_INK);
 
     switch (box->type){
     case MSGBOX_TYPE_INFO:

@@ -40,21 +40,21 @@ public:
             for (int j = 0; j < 3; j++) {
                 drawContouredRect(j * BUTTON_WIDTH, (2 - i) * BUTTON_HEIGHT + 50, BUTTON_WIDTH, BUTTON_HEIGHT);
                 char num = '1' + j + i * 3;
-                drawChar(j * BUTTON_WIDTH + 10, (2 - i) * BUTTON_HEIGHT + 60, num, 255);
+                drawChar(j * BUTTON_WIDTH + 10, (2 - i) * BUTTON_HEIGHT + 60, num, COLOR_INK);
             }
         }
 
         // Draw 0 button
         drawContouredRect(30*3, 50, BUTTON_WIDTH, BUTTON_HEIGHT);
-        drawChar(30*3 + 10, 60, '0', 255);
+        drawChar(30*3 + 10, 60, '0', COLOR_INK);
 
         drawContouredRect(30*3, 80, BUTTON_WIDTH, BUTTON_HEIGHT*2);
-        drawChar(30*3 + 10, 100, '=', 255);
+        drawChar(30*3 + 10, 100, '=', COLOR_INK);
 
         // Draw operation buttons
         for (int i = 0; i < 4; i++) {
             drawContouredRect(i * BUTTON_WIDTH, 140, BUTTON_WIDTH, BUTTON_HEIGHT);
-            drawChar(10+ i * BUTTON_WIDTH, 150, operations[i], COLOR_BLACK);
+            drawChar(10+ i * BUTTON_WIDTH, 150, operations[i], COLOR_INK);
         }
 
         // Draw input display
@@ -181,8 +181,8 @@ public:
         // Clear previous display
         drawContouredRect(10, 10, WIDTH-20, 30);
         if(previousValue != 0)
-            gfx_draw_format_text(20, 16, COLOR_BLACK, "   %p", previousValue);
-        gfx_draw_format_text(20, 24, COLOR_BLACK, "%c  %p", operation == 0 ? ' ' : operation, currentValue);
+            gfx_draw_format_text(20, 16, COLOR_INK, "   %p", previousValue);
+        gfx_draw_format_text(20, 24, COLOR_INK, "%c  %p", operation == 0 ? ' ' : operation, currentValue);
     }
     
 

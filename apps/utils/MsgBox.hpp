@@ -168,13 +168,13 @@ void __msgbox_thread_fn(void* args)
     Window win(MSGBOX_WIDTH, MSGBOX_HEIGHT, box->title, 0);
     win.drawContouredRect(0, 0, MSGBOX_WIDTH, MSGBOX_HEIGHT);
 
-    gfx_draw_format_text(10, 30, COLOR_BLACK, "%s", box->message);
+    gfx_draw_format_text(10, 30, COLOR_INK, "%s", box->message);
 
     for (int i = 0; i < count; i++) {
         int x = __msgbox_button_x(buttons[i].slot);
         int label_x = x + (MSGBOX_BUTTON_WIDTH - (int)strlen(buttons[i].label) * 8) / 2;
         win.drawContouredRect(x, MSGBOX_BUTTON_Y, MSGBOX_BUTTON_WIDTH, MSGBOX_BUTTON_HEIGHT);
-        gfx_draw_format_text(label_x, MSGBOX_BUTTON_Y + 6, COLOR_BLACK, "%s", buttons[i].label);
+        gfx_draw_format_text(label_x, MSGBOX_BUTTON_Y + 6, COLOR_INK, "%s", buttons[i].label);
     }
 
     struct gfx_event event;

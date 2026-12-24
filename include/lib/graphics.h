@@ -110,7 +110,7 @@ void gfx_free_icon(struct image* image);
 
 /**
  * Draws a raised part, like a button, or with pressed set, a sunken one, in the COLOR_BAR_* colors: the face, light top
- * and left edges and black bottom and right ones, the other way around when sunken, and a shadow inside the black. See
+ * and left edges and Ink bottom and right ones, the other way around when sunken, and a shadow inside the Ink. See
  * lib/bevel.h, which the kernel shares.
  */
 void gfx_draw_bevel(int x, int y, int width, int height, int pressed);

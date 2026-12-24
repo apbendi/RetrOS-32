@@ -59,7 +59,7 @@ public:
 
         drawRect(start+1+width-2, 1, 1, 10, COLOR_FACE_SHADOW);
         drawRect(start+1, 10, width-1, 1, COLOR_FACE_SHADOW); 
-        drawRect(start+1, 11, width-1, 1, COLOR_BLACK);
+        drawRect(start+1, 11, width-1, 1, COLOR_INK);
         drawRect(start+1, 12, width-1, 1, COLOR_FACE_LIGHT); 
     }
 

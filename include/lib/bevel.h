@@ -14,7 +14,7 @@ extern "C" {
 
 #include <colors.h>
 
-/* A face, a light edge and a shadow, with black, in Graphics.hpp's drawHeaderTable colors */
+/* A face, a light edge and a shadow, with Ink, in Graphics.hpp's drawHeaderTable colors */
 #define COLOR_BAR_FACE COLOR_FACE
 #define COLOR_BAR_LIGHT COLOR_FACE_LIGHT
 #define COLOR_BAR_SHADOW COLOR_FACE_SHADOW
@@ -23,8 +23,8 @@ extern "C" {
 typedef void (*paint_fill_t)(void* context, int x, int y, int width, int height, unsigned char color);
 
 /**
- * Draws a raised part, like a button, or with pressed set, a sunken one: the face, light top and left edges and black
- * bottom and right ones, the other way around when sunken, and a shadow inside the black.
+ * Draws a raised part, like a button, or with pressed set, a sunken one: the face, light top and left edges and Ink
+ * bottom and right ones, the other way around when sunken, and a shadow inside the Ink.
  */
 void bevel_paint(paint_fill_t fill, void* context, int x, int y, int width, int height, int pressed);
 

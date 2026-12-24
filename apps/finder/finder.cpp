@@ -223,7 +223,7 @@ public:
             drawContouredRect(TREE_VIEW_WIDTH, 0, WIDTH - TREE_VIEW_WIDTH, HEADER_HEIGHT);
 
             /* Header text and other UI elements, adjusted for the new layout */
-            gfx_draw_format_text(TREE_VIEW_WIDTH + 2, 2, COLOR_BLACK, "< >");
+            gfx_draw_format_text(TREE_VIEW_WIDTH + 2, 2, COLOR_INK, "< >");
             /* The path, centered between "< >" and the count. A long one keeps its end, after "...". */
             int left = TREE_VIEW_WIDTH + 4*8;
             int right = WIDTH - strlen("XXX items")*8 - 8;
@@ -236,8 +236,8 @@ public:
                 shown_len = max_chars;
                 dots = "...";
             }
-            gfx_draw_format_text(left + ((right - left) - shown_len*8)/2, 2, COLOR_BLACK, "%s%s", dots, shown);
-            gfx_draw_format_text(WIDTH - strlen("XXX items")*8, 2, COLOR_BLACK, "%d items", m_entries);
+            gfx_draw_format_text(left + ((right - left) - shown_len*8)/2, 2, COLOR_INK, "%s%s", dots, shown);
+            gfx_draw_format_text(WIDTH - strlen("XXX items")*8, 2, COLOR_INK, "%d items", m_entries);
         }
     
         File* file;
@@ -293,7 +293,7 @@ public:
     void drawName(int x, int y, const char* name, int max_chars){
         int len = strlen(name);
         if(len <= max_chars){
-            drawText(x, y, name, COLOR_BLACK);
+            drawText(x, y, name, COLOR_INK);
             return;
         }
 
@@ -303,7 +303,7 @@ public:
         if(keep < 0) keep = 0;
         memcpy(shortened, name, keep);
         memcpy(shortened + keep, "...", 4);
-        drawText(x, y, shortened, COLOR_BLACK);
+        drawText(x, y, shortened, COLOR_INK);
     }
 
     void Run(){

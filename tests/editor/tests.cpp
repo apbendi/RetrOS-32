@@ -132,7 +132,7 @@ static void testPromptKeys()
     CHECK(e->m_bufferEdit == lineStartIndex(text, 5) + 2, "cursor moved to %d", e->m_bufferEdit);
     const DrawCall* status = lastStatusText(e);
     CHECK(status != nullptr && status->text == "Go to line (1-301): ", "status '%s'", status ? status->text.c_str() : "(none)");
-    CHECK(status != nullptr && status->color == COLOR_BLACK, "color %d", status ? status->color : -1);
+    CHECK(status != nullptr && status->color == COLOR_INK, "color %d", status ? status->color : -1);
     const DrawCall* cursor = promptCursorAfterStatus(e);
     CHECK(cursor != nullptr && cursor->x == e->textStartX() + 20 * 8, "cursor x %d", cursor ? cursor->x : -1);
 
@@ -636,7 +636,7 @@ static void testFindKeys()
     PromptDraw d = promptDraw(e);
     CHECK(e->m_prompt == EDITOR_PROMPT_FIND, "prompt %d", e->m_prompt);
     CHECK(d.status != nullptr && d.status->text == "Find: ", "status '%s'", d.status ? d.status->text.c_str() : "(none)");
-    CHECK(d.status != nullptr && d.status->color == COLOR_BLACK, "status color");
+    CHECK(d.status != nullptr && d.status->color == COLOR_INK, "status color");
     CHECK(d.cursor != nullptr && d.cursor->x == x + 6 * 8, "cursor %d", d.cursor ? d.cursor->x : -1);
     CHECK(d.highlight == nullptr && d.suffix == nullptr, "highlight or suffix drawn");
 

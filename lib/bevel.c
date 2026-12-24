@@ -7,8 +7,8 @@
 
 void bevel_paint(paint_fill_t fill, void* context, int x, int y, int width, int height, int pressed)
 {
-    unsigned char top_left = pressed ? COLOR_BLACK : COLOR_BAR_LIGHT;
-    unsigned char bottom_right = pressed ? COLOR_BAR_LIGHT : COLOR_BLACK;
+    unsigned char top_left = pressed ? COLOR_INK : COLOR_BAR_LIGHT;
+    unsigned char bottom_right = pressed ? COLOR_BAR_LIGHT : COLOR_INK;
 
     fill(context, x, y, width, height, COLOR_BAR_FACE);
     fill(context, x, y, width, 1, top_left);
