@@ -61,7 +61,6 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 | Where | What |
 |---|---|
-| `include/kernel.h` | `KERNEL_NAME` |
 | `kernel/kthreads/login.c` | The welcome window's title and text, and the virtual disk's label |
 | `kernel/kthreads/about.c` | The readme's text |
 | `kernel/kthreads/shell.c` | `about_text`, and the text-mode banner |

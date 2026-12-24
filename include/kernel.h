@@ -9,7 +9,7 @@
 #include <kevents.h>
 #include <gfx/core.h>
 
-#define KERNEL_NAME		"RetrOS-32"
+#define KERNEL_NAME		"OgOs"
 /* Define the kernel version with compilation date and time */
 #define KERNEL_VERSION  "0.0.5 "
 #define KERNEL_RELEASE 	"alpha"
