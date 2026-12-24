@@ -202,10 +202,10 @@ struct gfx_rect gfx_window_extent(struct window* window)
     if((window->is_moving.state == GFX_WINDOW_MOVING || window->resize) && !HAS_FLAG(window->flags, GFX_IS_IMMUATABLE)){
         /* As gfx_draw_window draws the outline: at the size the window gets on release, during a resize */
         int width = window->resize ? window->pending_size.width+gfx_window_frame_width(window) : window->width;
-        int height = window->resize ? window->pending_size.height+gfx_window_frame_height(window) : window->height;
+        int height = window->resize ? window->pending_size.height+gfx_window_frame_height(window) : gfx_window_shown_height(window);
         rect = (struct gfx_rect){ window->x, window->y, window->x+width, window->y+height };
     } else {
-        rect = (struct gfx_rect){ window->x, window->y, window->x+window->width, window->y+window->height };
+        rect = (struct gfx_rect){ window->x, window->y, window->x+window->width, window->y+gfx_window_shown_height(window) };
     }
 
     rect.x0 = MAX(rect.x0, 0);
@@ -237,7 +237,7 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
     if((window->is_moving.state == GFX_WINDOW_MOVING || window->resize) && !HAS_FLAG(window->flags, GFX_IS_IMMUATABLE)){
         /* During a resize, the outline shows the size the window gets on release */
         int width = window->resize ? window->pending_size.width+gfx_window_frame_width(window) : window->width;
-        int height = window->resize ? window->pending_size.height+gfx_window_frame_height(window) : window->height;
+        int height = window->resize ? window->pending_size.height+gfx_window_frame_height(window) : gfx_window_shown_height(window);
 
         vesa_striped_line_horizontal(buffer, window->x, window->y, width, COLOR_INK, 2);
         vesa_striped_line_horizontal(buffer, window->x+2, window->y, width-2, COLOR_VGA_LIGHTEST_GRAY, 4);
@@ -308,6 +308,12 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
     vesa_line_horizontal(buffer, left, top+1, window->width, border_light);
     vesa_line_horizontal(buffer, left, title_bottom-1, window->width, background_color);
     vesa_line_horizontal(buffer, left, title_bottom, window->width, border_dark);
+
+    /* Its sides, which the borders below continue. They're all there is of them when the window's minimized. */
+    vesa_line_vertical(buffer, left+1, top+1, GFX_WINDOW_TITLE_HEIGHT-2, border_light);
+    vesa_line_vertical(buffer, right-1, top+1, GFX_WINDOW_TITLE_HEIGHT-2, background_color);
+    vesa_line_vertical(buffer, left, top, GFX_WINDOW_TITLE_HEIGHT, border_dark);
+    vesa_line_vertical(buffer, right, top, GFX_WINDOW_TITLE_HEIGHT, border_dark);
 
     gfx_draw_window_title(buffer, window, header_color, header_text_color, border_light, background_color);
 
@@ -462,6 +468,20 @@ static window_button_t gfx_window_button_at(struct window* window, int x, int y)
 }
 
 /**
+ * Shows a minimized window's content again. Its title bar can be dragged to where the whole window doesn't fit, so the
+ * window moves back onto the screen, or if it was maximized, back to where that puts it.
+ */
+static void gfx_window_unminimize(struct window* window)
+{
+    if(!HAS_FLAG(window->flags, GFX_IS_HIDDEN)) return;
+
+    int y = window->is_maximized.state ? 0 : MIN(window->y, vbe_info->height - window->height);
+    window->ops->move(window, window->x, MAX(y, 0));
+    window->flags &= ~GFX_IS_HIDDEN;
+    window->changed = 1;
+}
+
+/**
  * @brief Default handler for click event from mouse on given window: a release over it. It clicks a title bar button
  * only if the press was on that button too (pressed_button).
  *
@@ -492,7 +512,7 @@ static void gfx_default_click(struct window* window, int x, int y)
         
         /* toggle IS_HIDDEN flag */
         if(HAS_FLAG(window->flags, GFX_IS_HIDDEN)){
-            window->flags &= ~GFX_IS_HIDDEN;
+            gfx_window_unminimize(window);
         } else {
             window->flags |= GFX_IS_HIDDEN;
         }
@@ -504,6 +524,12 @@ static void gfx_default_click(struct window* window, int x, int y)
     /* Full screen button */
     if (button == GFX_WINDOW_MAXIMIZE_BUTTON) {
         dbgprintf("[GFX WINDOW] Clicked %s full screen button\n", window->name);
+
+        /* A minimized window opens, maximized, whether it was before or not */
+        bool_t minimized = HAS_FLAG(window->flags, GFX_IS_HIDDEN) != 0;
+        gfx_window_unminimize(window);
+        if(minimized && window->is_maximized.state) return;
+
         if(window->is_maximized.state == 0){
             window->is_maximized.x = window->x;
             window->is_maximized.y = window->y;
@@ -558,7 +584,7 @@ static void gfx_default_hover(struct window* window, int x, int y)
          * can't be dragged back; #18 covers that.
          */
         window->x = MAX(MIN(x - window->is_moving.x, vbe_info->width - window->width), 0);
-        window->y = MAX(MIN(y - window->is_moving.y, vbe_info->height - window->height), 0);
+        window->y = MAX(MIN(y - window->is_moving.y, vbe_info->height - gfx_window_shown_height(window)), 0);
 
         window->changed = 1;
     }
@@ -586,9 +612,10 @@ static void gfx_default_mouse_down(struct window* window, int x, int y)
 
     /**
      * A maximized window stays where it is, at its size, until it's restored. Moved or resized, it would still count as
-     * maximized, and its maximize button would restore it to where it was before (#237).
+     * maximized, and its maximize button would restore it to where it was before (#237). Minimized, its title bar
+     * can be moved: it opens where it was (gfx_window_unminimize).
      */
-    if(window->is_maximized.state) return;
+    if(window->is_maximized.state && !HAS_FLAG(window->flags, GFX_IS_HIDDEN)) return;
 
     /* The title bar, left of its buttons */
     if(x < gfx_window_buttons_left(window) && y < window->y + gfx_window_inner_top(window)){

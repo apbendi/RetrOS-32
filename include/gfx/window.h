@@ -236,6 +236,12 @@ static inline int gfx_window_frame_height(const struct window* w)
     return HAS_FLAG(w->flags, GFX_HIDE_HEADER) ? 0 : GFX_WINDOW_TITLE_HEIGHT + GFX_WINDOW_BORDER;
 }
 
+/* How much of the window's height is on the screen: only its title bar, when it's minimized */
+static inline int gfx_window_shown_height(const struct window* w)
+{
+    return HAS_FLAG(w->flags, GFX_IS_HIDDEN) ? gfx_window_inner_top(w) : w->height;
+}
+
 /* Whether the window's corner can be dragged to resize it, and shows the grip */
 static inline bool_t gfx_window_has_grip(const struct window* w)
 {

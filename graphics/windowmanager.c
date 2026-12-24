@@ -443,15 +443,9 @@ static int wm_default_mouse_event(struct windowmanager* wm, int x, int y, char f
     struct window* moving = NULL;
     uint16_t x2 = 0, y2 = 0;
     for (struct window* i = wm->windows; i != NULL; i = i->next){
-        /* if mouse is in window, up to its last column and row */
+        /* if mouse is in window, up to the last column and row shown: a minimized window is only its title bar */
         int right = i->x+i->width-1;
-        int bottom = i->y+i->height-1;
-
-        /* A minimized window only draws its title bar, so only the title bar takes the mouse */
-        if(HAS_FLAG(i->flags, GFX_IS_HIDDEN)){
-            if(HAS_FLAG(i->flags, GFX_HIDE_HEADER)) continue;
-            bottom = i->y+GFX_WINDOW_TITLE_HEIGHT-1;
-        }
+        int bottom = i->y+gfx_window_shown_height(i)-1;
 
         if(gfx_point_in_rectangle(i->x, i->y, right, bottom, x, y)){
             /* get coordinates inside of the window, within its content */
