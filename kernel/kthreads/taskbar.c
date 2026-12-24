@@ -55,7 +55,7 @@ static void __callback taskbar_cube();
 static void __callback taskbar_colors();
 static void __callback taskbar_clock();
 static void __callback taskbar_wolfstein();
-static void __callback taskbar_bg_calc();
+static void __callback taskbar_calc();
 static void __callback taskbar_users();
 static void __callback taskbar_sysinf();
 static void __callback taskbar_about();
@@ -84,7 +84,7 @@ static const struct taskbar_item taskbar_items[] = {
     { .name = "Cube",      .icon = "bin_16",      .callback = &taskbar_cube },
     { .name = "Colors",    .icon = "bin_16",      .callback = &taskbar_colors },
     { .name = "Clock",     .icon = "clock_16",    .callback = &taskbar_clock },
-    { .name = "Calc",      .icon = "calc_16",     .callback = &taskbar_bg_calc },
+    { .name = "Calc",      .icon = "calc_16",     .callback = &taskbar_calc },
     { .name = "Users",     .icon = "bin_16",      .callback = &taskbar_users },
     { .name = "Wolfstein", .icon = "bin_16",      .callback = &taskbar_wolfstein },
     { .name = "Readme",    .icon = "desktop_16",  .callback = &taskbar_readme, .divided = true },
@@ -358,7 +358,7 @@ static void __callback taskbar_users()
     taskbar_start_program("/bin/users.o", "Users");
 }
 
-static void __callback taskbar_bg_calc()
+static void __callback taskbar_calc()
 {
     taskbar_start_program("/bin/calc.o", "Calc");
 }

@@ -1,5 +1,5 @@
 /**
- * @file bcalc.cpp
+ * @file calc.cpp
  * @brief Basic calculator: add, subtract, multiply and divide decimal numbers.
  *
  * Works like a pocket calculator: each operation is applied to the running
@@ -178,7 +178,7 @@ static bool formatNumber(double value, char* out)
 
 class Calculator : public Window {
 public:
-    Calculator() : Window(WINDOW_WIDTH, WINDOW_HEIGHT, "bcalc", 0) {
+    Calculator() : Window(WINDOW_WIDTH, WINDOW_HEIGHT, "Calc", 0) {
         clearAll();
 
         drawRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, BACKGROUND_COLOR);

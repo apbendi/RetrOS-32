@@ -12,7 +12,7 @@ LDFLAGS += $(ARCH_LDFLAGS)
 UTILS := $(addprefix $(BUILD_DIR)/,cppUtils.o crt0.o)
 UTIL_DEPS := $(UTILS:.o=.d)
 
-APPS := editor wolfstein colors finder calculator graphs cube users texed webserver breakout bcalc
+APPS := editor wolfstein colors finder calc graphs cube users texed webserver breakout
 
 LIB_CORE_OBJS := ../bin/syscall.o ../bin/libc.o ../bin/printf.o ../bin/errors.o $(BUILD_DIR)/cppUtils.o
 LIB_GRAPHICS_OBJS := ../bin/graphics.o ../bin/scrollbar.o ../bin/bevel.o ../bin/libc.o ../bin/bmp.o ../bin/palette.o
@@ -29,8 +29,9 @@ programs: $(UTILS)
 	done
 	$(MAKE) -C tcc
 	$(MAKE) -C bench
-	@# The old C compiler, which TinyCC replaced (#116), may still be installed from an earlier build
-	$(QUIET)$(RM_F) ../rootfs/bin/cc.o
+	@# Programs that are gone may still be installed from an earlier build: the old C compiler, which TinyCC
+	@# replaced (#116), and bcalc, which is calc now
+	$(QUIET)$(RM_F) ../rootfs/bin/cc.o ../rootfs/bin/bcalc.o
 	@echo "[apps] built all user programs."
 
 staticlibs: $(UTILS)

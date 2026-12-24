@@ -668,7 +668,7 @@ A program in standard C is built on RetrOS's C library (`libc/`), with TinyCC on
    - handle `GFX_EVENT_EXIT` and `GFX_EVENT_RESOLUTION`;
    - draw;
    - `sleep(ms)`.
-   `apps/breakout`, `apps/bcalc` and `apps/cube` follow this pattern.
+   `apps/breakout`, `apps/calc` and `apps/cube` follow this pattern.
 3. **Math:** `libcore` has no libm. `sin_60`/`cos_60` in `lib/libc.c` are 6° tables, offset by 90°: `cos_60[i]` is sin(6i°), and `sin_60[i]` is −cos(6i°). Avoid 64-bit integer division.
 4. **Files:** the file syscalls are in `lib/syscall.c` and `include/lib/syscall.h`; see "File system" for how they behave. They return negative codes from `include/errors.h`, and `error_get_string` (in `libcore`) gives a code's message.
 5. **Icons and pictures:** draw one in any image editor, export a 24- or 32-bit BMP, convert it with `bin/bmptool import` into `rootfs/sysutil/icons/` ("Colors", under "Graphics system", has the format), load it with `gfx_load_icon`, and draw it with `drawImage`. Build `bmptool` on the Mac somewhere other than `bin/`, as `tests/images/run.sh` does. Don't compile image data into an app.
