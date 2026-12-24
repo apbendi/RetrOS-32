@@ -149,6 +149,27 @@ static bool_t taskbar_over_start(int x, int y)
     return x < TASKBAR_START_X + TASKBAR_START_WIDTH && y >= taskbar_bar_y() + TASKBAR_START_Y;
 }
 
+/* The fill function for lib/bevel.h, which draws the Start button as the Editor's buttons are */
+static void taskbar_fill(void* context, int x, int y, int width, int height, unsigned char color)
+{
+    struct window* w = context;
+    w->draw->rect(w, x, y, width, height, color);
+}
+
+/**
+ * Draws the Start button, with its icon and name on its face. While the menu is open it's pressed in, with its face a
+ * pixel down and right.
+ */
+static void taskbar_draw_start(struct window* w)
+{
+    int x = TASKBAR_START_X, y = taskbar_bar_y() + TASKBAR_START_Y;
+    int offset = taskbar_menu_open ? 1 : 0;
+
+    bevel_paint(&taskbar_fill, w, x, y, TASKBAR_START_WIDTH, TASKBAR_START_HEIGHT, taskbar_menu_open);
+    w->draw->text(w, x + TASKBAR_NAME_X + offset, y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8) + offset, "Start", COLOR_INK);
+    w->draw->image(w, x + TASKBAR_ICON_X + offset, y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, TASKBAR_ICON_SIZE) + offset, icon_get("menu_16"));
+}
+
 static void taskbar_open_menu(struct window* w)
 {
     int x = TASKBAR_MENU_X, y = taskbar_menu_y();
@@ -176,12 +197,14 @@ static void taskbar_open_menu(struct window* w)
     }
 
     taskbar_menu_open = true;
+    taskbar_draw_start(w);
 }
 
 static void taskbar_close_menu(struct window* w)
 {
     w->draw->rect(w, TASKBAR_MENU_X, taskbar_menu_y(), TASKBAR_MENU_WIDTH, taskbar_menu_height(), COLOR_TRANSPARENT);
     taskbar_menu_open = false;
+    taskbar_draw_start(w);
 }
 
 /**
@@ -206,13 +229,6 @@ static void taskbar_mouse_event(struct window* w, int x, int y)
     if(taskbar_over_start(x, y)){
         taskbar_open_menu(w);
     }
-}
-
-/* The fill function for lib/bevel.h, which draws the Start button as the Editor's buttons are */
-static void taskbar_fill(void* context, int x, int y, int width, int height, unsigned char color)
-{
-    struct window* w = context;
-    w->draw->rect(w, x, y, width, height, color);
 }
 
 /**
@@ -241,12 +257,10 @@ static void __kthread_entry taskbar(void)
     w->draw->rect(w, 0, bar_y, vbe_info->width, 1, COLOR_INK);
     w->draw->rect(w, 0, bar_y+1, vbe_info->width, 1, COLOR_FACE_LIGHT);
 
-    /* The Start button, with its icon and name on its face */
-    int start_y = bar_y + TASKBAR_START_Y;
-    bevel_paint(&taskbar_fill, w, TASKBAR_START_X, start_y, TASKBAR_START_WIDTH, TASKBAR_START_HEIGHT, false);
-    w->draw->text(w, TASKBAR_START_X + TASKBAR_NAME_X, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8), "Start", COLOR_INK);
-    w->draw->image(w, TASKBAR_START_X + TASKBAR_ICON_X, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, TASKBAR_ICON_SIZE), icon_get("menu_16"));
+    taskbar_draw_start(w);
 
+    /* The network's icon and the clock are centered on the Start button's rows */
+    int start_y = bar_y + TASKBAR_START_Y;
     w->draw->image(w, timedate_x - 20, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, TASKBAR_ICON_SIZE), icon_get("wlan_16"));
 
     /* Minute of the last clock redraw, -1 to draw right away */
