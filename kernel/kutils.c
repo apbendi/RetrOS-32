@@ -52,15 +52,15 @@ void system_shutdown()
         scr_clear();
         scrwrite(20, 12, "It's now safe to turn off your computer.", VGA_COLOR_WHITE);
     } else {
-        /* Orange on black, color 42 in the standard VGA palette */
+        /* Sunrise Orange on Ink, a nod to Windows 95's orange on black */
         static const char* lines[] = {"It's now safe to turn off", "your computer."};
         /* The window server may have stopped partway through redrawing part of the screen */
         vesa_reset_clip();
-        memset((uint8_t*)vbe_info->framebuffer, 0, vbe_info->pitch * vbe_info->height);
+        memset((uint8_t*)vbe_info->framebuffer, COLOR_INK, vbe_info->pitch * vbe_info->height);
         for (int l = 0; l < 2; l++){
             int len = strlen(lines[l]);
             for (int i = 0; i < len; i++){
-                vesa_put_char16((uint8_t*)vbe_info->framebuffer, lines[l][i], (vbe_info->width - len * 16) / 2 + i * 16, vbe_info->height / 2 - 24 + l * 32, 42);
+                vesa_put_char16((uint8_t*)vbe_info->framebuffer, lines[l][i], (vbe_info->width - len * 16) / 2 + i * 16, vbe_info->height / 2 - 24 + l * 32, COLOR_SUNRISE_ORANGE);
             }
         }
     }
