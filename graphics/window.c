@@ -160,34 +160,32 @@ static void gfx_draw_window_title(uint8_t* buffer, struct window* window, color_
 static bool_t gfx_window_over_grip(struct window* window, int x, int y)
 {
     int from_right = window->x + window->width - 1 - x, from_bottom = window->y + window->height - 1 - y;
-    return gfx_window_has_grip(window) && from_right >= 0 && from_bottom >= 0 && from_right + from_bottom <= GFX_WINDOW_GRIP_SIZE;
+    return gfx_window_has_grip(window) && from_right >= 0 && from_bottom >= 0 &&
+        MAX(from_right, from_bottom) < GFX_WINDOW_GRIP_SIZE && MIN(from_right, from_bottom) < GFX_WINDOW_BORDER;
 }
 
 /**
- * Draws the grip over the corner of the frame and the content: the frame's face, with three slanted lines, and Ink where
- * it meets the content, which joins the Ink around it. Pixels are counted from the window's right and bottom sides, so
- * their sum is the same along a slanted line. The frame's outer two lines are left as they are.
+ * Draws the grip: the corner of the border as a piece of its own, darker than the rest, with an Ink line across the
+ * border at each end. It's between the border's outer and inner Ink lines, so it covers none of the content.
  */
-static void gfx_draw_window_grip(uint8_t* buffer, struct window* window, color_t face, color_t light, color_t shadow)
+static void gfx_draw_window_grip(uint8_t* buffer, struct window* window, color_t light, color_t shadow)
 {
     int right = window->x + window->width - 1, bottom = window->y + window->height - 1;
+    int left = right - GFX_WINDOW_GRIP_SIZE + 1, top = bottom - GFX_WINDOW_GRIP_SIZE + 1;
+    int thickness = GFX_WINDOW_BORDER - 2;
+    int inner_right = right - thickness, inner_bottom = bottom - thickness;
 
-    for (int row = 2; row <= GFX_WINDOW_GRIP_SIZE; row++){
-        for (int column = 2; column + row <= GFX_WINDOW_GRIP_SIZE; column++){
-            int sum = column + row;
-            color_t color = face;
-            if(sum == GFX_WINDOW_GRIP_SIZE){
-                /* Its ends would cross the border */
-                if(row < GFX_WINDOW_BORDER-1 || column < GFX_WINDOW_BORDER-1) continue;
-                color = COLOR_INK;
-            } else if(sum == GFX_WINDOW_GRIP_SIZE-4 || sum == GFX_WINDOW_GRIP_SIZE-8 || sum == GFX_WINDOW_GRIP_SIZE-12){
-                color = shadow;
-            } else if(sum == GFX_WINDOW_GRIP_SIZE-5 || sum == GFX_WINDOW_GRIP_SIZE-9 || sum == GFX_WINDOW_GRIP_SIZE-13){
-                color = light;
-            }
-            vesa_line_horizontal(buffer, right-column, bottom-row, 1, color);
-        }
-    }
+    vesa_fillrect(buffer, inner_right, top, thickness, GFX_WINDOW_GRIP_SIZE-1, shadow);
+    vesa_fillrect(buffer, left, inner_bottom, GFX_WINDOW_GRIP_SIZE-1, thickness, shadow);
+
+    /* Lit along the content and after each line */
+    vesa_line_vertical(buffer, inner_right, top+1, inner_bottom-top, light);
+    vesa_line_horizontal(buffer, left+1, inner_bottom, inner_right-left, light);
+    vesa_line_horizontal(buffer, inner_right, top+1, thickness, light);
+    vesa_line_vertical(buffer, left+1, inner_bottom, thickness, light);
+
+    vesa_line_horizontal(buffer, inner_right, top, thickness, COLOR_INK);
+    vesa_line_vertical(buffer, left, inner_bottom, thickness, COLOR_INK);
 }
 
 /**
@@ -346,7 +344,7 @@ void gfx_draw_window(uint8_t* buffer, struct window* window)
         vesa_line_horizontal(buffer, left, bottom, window->width, border_dark);
 
         if(gfx_window_has_grip(window)){
-            gfx_draw_window_grip(buffer, window, theme->window.background, border_light, background_color);
+            gfx_draw_window_grip(buffer, window, COLOR_FACE_TRACK, background_color);
         }
     }
 
