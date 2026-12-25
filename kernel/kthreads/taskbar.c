@@ -28,6 +28,8 @@
 #include <scheduler.h>
 #include <msgbox.h>
 #include <lib/bevel.h>
+#include <windowmanager.h>
+#include <palette.h>
 
 /* The Start button, as it's drawn. It also takes clicks from there to the screen's corner. */
 #define TASKBAR_START_X 4
@@ -46,6 +48,13 @@
 #define TASKBAR_ICON_X 8
 #define TASKBAR_NAME_X 32
 #define TASKBAR_ICON_SIZE 16
+
+/* The workspaces' field, right of the Start button on its rows, with a cell for each inside its edge and a pixel of space */
+#define TASKBAR_WORKSPACES_X (TASKBAR_START_X + TASKBAR_START_WIDTH + 6)
+#define TASKBAR_WORKSPACE_INSET 2
+#define TASKBAR_WORKSPACE_WIDTH 22
+#define TASKBAR_WORKSPACE_HEIGHT (TASKBAR_START_HEIGHT - 2*TASKBAR_WORKSPACE_INSET)
+#define TASKBAR_WORKSPACES_WIDTH (WM_MAX_WORKSPACES*TASKBAR_WORKSPACE_WIDTH + 2*TASKBAR_WORKSPACE_INSET)
 
 /* The clock's field, on the Start button's rows, and as far from the screen's right side as the button is from its left */
 #define TASKBAR_CLOCK_RIGHT TASKBAR_START_X
@@ -109,6 +118,9 @@ static const struct taskbar_item taskbar_items[] = {
 
 static bool_t taskbar_menu_open = false;
 
+/* The desktop as the workspaces were last drawn, with a workspace of -1 before they are */
+static struct gfx_desktop taskbar_desktop = { .workspace = -1 };
+
 /**
  * Where everything is in the taskbar's window, which holds the bar and room for the open menu. Drawing, clicks and
  * erasing all use these, so they can't disagree.
@@ -161,6 +173,16 @@ static bool_t taskbar_over_start(int x, int y)
     return x < TASKBAR_START_X + TASKBAR_START_WIDTH && y >= taskbar_bar_y() + TASKBAR_START_Y;
 }
 
+/* The workspace whose cell is at x, y, or down to the screen's bottom from it, or -1 */
+static int taskbar_workspace_at(int x, int y)
+{
+    int left = TASKBAR_WORKSPACES_X + TASKBAR_WORKSPACE_INSET;
+    if(x < left || y < taskbar_bar_y() + TASKBAR_START_Y) return -1;
+
+    int workspace = (x - left) / TASKBAR_WORKSPACE_WIDTH;
+    return workspace < WM_MAX_WORKSPACES ? workspace : -1;
+}
+
 /* The fill function for lib/bevel.h, which draws the Start button as the Editor's buttons are */
 static void taskbar_fill(void* context, int x, int y, int width, int height, unsigned char color)
 {
@@ -183,9 +205,61 @@ static void taskbar_draw_start(struct window* w)
     w->draw->image(w, x + 1 + offset, y + TASKBAR_START_HEIGHT - 2 - start_logo.height + offset, &start_logo);
 }
 
+/* A sunken field, like the Editor's status line's: a shadow along the top and left, and light along the bottom and right */
+static void taskbar_draw_field(struct window* w, int x, int y, int width, int height)
+{
+    w->draw->rect(w, x, y, width, height, COLOR_FACE);
+    w->draw->rect(w, x, y, width, 1, COLOR_FACE_SHADOW);
+    w->draw->rect(w, x, y, 1, height, COLOR_FACE_SHADOW);
+    w->draw->rect(w, x+1, y+height-1, width-1, 1, COLOR_FACE_LIGHT);
+    w->draw->rect(w, x+width-1, y+1, 1, height-1, COLOR_FACE_LIGHT);
+}
+
+/* White, or on a light color, which the shell's bg can set, Ink */
+static color_t taskbar_text_on(color_t background)
+{
+    const uint8_t* rgb = vga_palette[background];
+    /* The usual weights for how bright red, green and blue look, of 63 each, against a bit over half */
+    return 3*rgb[0] + 6*rgb[1] + rgb[2] > 350 ? COLOR_INK : COLOR_FACE_LIGHT;
+}
+
 /**
- * Draws the date and time, e.g. "Oct 18, 2026  2:05 PM" or "18 Oct 2026  14:05", in a sunken field like the Editor's
- * status line's. The field is as wide as its text needs, and its right side stays where it is, so the time does too.
+ * Draws the workspaces' numbers in a field: the current one on a box in the desktop's color, like a small desktop, and
+ * the others in Ink if they have windows, or a quiet color if they're empty.
+ * @return whether anything had changed since the last time, so it was drawn
+ */
+static bool_t taskbar_draw_workspaces(struct window* w)
+{
+    struct gfx_desktop now;
+    if(gfx_get_desktop(&now) < 0) return false;
+    if(now.workspace == taskbar_desktop.workspace && now.occupied == taskbar_desktop.occupied && now.background == taskbar_desktop.background){
+        return false;
+    }
+    taskbar_desktop = now;
+
+    int y = taskbar_bar_y() + TASKBAR_START_Y;
+    taskbar_draw_field(w, TASKBAR_WORKSPACES_X, y, TASKBAR_WORKSPACES_WIDTH, TASKBAR_START_HEIGHT);
+
+    for (int i = 0; i < WM_MAX_WORKSPACES; i++){
+        int left = TASKBAR_WORKSPACES_X + TASKBAR_WORKSPACE_INSET + i*TASKBAR_WORKSPACE_WIDTH, top = y + TASKBAR_WORKSPACE_INSET;
+        color_t color = now.occupied & (1 << i) ? COLOR_INK : COLOR_FACE_TEXT_QUIET;
+
+        if(i == now.workspace){
+            w->draw->rect(w, left, top, TASKBAR_WORKSPACE_WIDTH, TASKBAR_WORKSPACE_HEIGHT, COLOR_INK);
+            w->draw->rect(w, left+1, top+1, TASKBAR_WORKSPACE_WIDTH-2, TASKBAR_WORKSPACE_HEIGHT-2, now.background);
+            color = taskbar_text_on(now.background);
+        }
+
+        /* Numbered from 1, like Alt+1 to Alt+4 */
+        char number[2] = { '1' + i, 0 };
+        w->draw->text(w, left + TASKBAR_CENTER(TASKBAR_WORKSPACE_WIDTH, 8), top + TASKBAR_CENTER(TASKBAR_WORKSPACE_HEIGHT, 8), number, color);
+    }
+    return true;
+}
+
+/**
+ * Draws the date and time, e.g. "Oct 18, 2026  2:05 PM" or "18 Oct 2026  14:05", in a field. The field is
+ * as wide as its text needs, and its right side stays where it is, so the time does too.
  */
 static void taskbar_draw_clock(struct window* w, const struct time* time)
 {
@@ -201,12 +275,7 @@ static void taskbar_draw_clock(struct window* w, const struct time* time)
 
     /* The last one may have been wider */
     w->draw->rect(w, right - TASKBAR_CLOCK_MAX_WIDTH, y, TASKBAR_CLOCK_MAX_WIDTH, height, COLOR_FACE);
-
-    /* A shadow along the top and left, and light along the bottom and right */
-    w->draw->rect(w, x, y, width, 1, COLOR_FACE_SHADOW);
-    w->draw->rect(w, x, y, 1, height, COLOR_FACE_SHADOW);
-    w->draw->rect(w, x+1, y+height-1, width-1, 1, COLOR_FACE_LIGHT);
-    w->draw->rect(w, right-1, y+1, 1, height-1, COLOR_FACE_LIGHT);
+    taskbar_draw_field(w, x, y, width, height);
 
     int text_x = x + TASKBAR_CLOCK_PADDING, text_y = y + TASKBAR_CENTER(height, 8);
     w->draw->text(w, text_x, text_y, date_text, COLOR_INK);
@@ -252,7 +321,8 @@ static void taskbar_close_menu(struct window* w)
 
 /**
  * @brief taskbar_mouse_event handles a click on the taskbar
- * With the menu open, closes it, running the item clicked, if any. Otherwise a click on the Start button opens it.
+ * With the menu open, closes it, running the item clicked, if any. Otherwise a click on the Start button opens it. A
+ * click on a workspace switches to it either way.
  * @param w window
  * @param x x position of mouse
  * @param y y position of mouse
@@ -265,12 +335,20 @@ static void taskbar_mouse_event(struct window* w, int x, int y)
         if(item >= 0){
             dbgprintf("Clicked option %s\n", taskbar_items[item].name);
             taskbar_items[item].callback();
+            return;
         }
-        return;
+        /* The Start button has closed the menu. A click on a workspace does both. */
+        if(taskbar_over_start(x, y)) return;
     }
 
     if(taskbar_over_start(x, y)){
         taskbar_open_menu(w);
+        return;
+    }
+
+    int workspace = taskbar_workspace_at(x, y);
+    if(workspace >= 0){
+        gfx_set_workspace(workspace);
     }
 }
 
@@ -314,6 +392,11 @@ static void __kthread_entry taskbar(void)
                 taskbar_close_menu(w);
                 changed = true;
             }
+        }
+
+        /* Looked at every time, since keys switch workspaces, windows come and go, and the shell's bg changes the color */
+        if(taskbar_draw_workspaces(w)){
+            changed = true;
         }
 
         get_current_time(&time);

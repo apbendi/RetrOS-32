@@ -76,6 +76,7 @@ $Q stop
   | What | X, Y |
   |---|---|
   | Start | 60, 753 |
+  | Workspaces | y 753; x 111 for 1, 133 for 2, 155 for 3, 177 for 4 |
   | Start menu items | x 60; y 396 Terminal, 420 Finder, 444 SysInfo, 468 Editor, 492 Cube, 516 Colors, 540 Clock, 564 Calc, 588 Users, 612 Wolfstein, 642 Readme, 666 About, 696 Reboot, 720 Shutdown |
 
   For windows, use `windows`: it prints each window's rectangle and a point to click.

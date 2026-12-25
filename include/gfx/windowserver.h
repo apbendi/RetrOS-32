@@ -89,6 +89,8 @@ struct windowserver {
     int buffer_size;
 
     int workspace;
+    /* A workspace asked for with ws_request_workspace, from any thread, or -1. ws_draw switches to it. */
+    int workspace_wanted;
 
     struct windowmanager* _wm;
     struct window_server_ops* ops;
@@ -104,6 +106,7 @@ struct windowserver {
 /* window server functions */
 struct windowserver* ws_new();
 int ws_check_screen(struct windowserver* ws, struct gfx_rect* diff);
+int ws_request_workspace(struct windowserver* ws, int workspace);
 
 
 

@@ -62,6 +62,7 @@ static int ws_init(struct windowserver* ws)
     }
     ws->_wm = wm;
     ws->workspace = 0;
+    ws->workspace_wanted = -1;
 
     /**
      * The screen copy starts cleared, as the composition buffer does, and so does the framebuffer, which holds the
@@ -294,6 +295,47 @@ static int ws_set_background(struct windowserver* ws, color_t color)
     return ERROR_OK;
 }
 
+/**
+ * Switches to a workspace, taking the taskbar along. Only the window server's thread may, since it walks the window
+ * lists without the lock. Other threads ask with ws_request_workspace.
+ */
+static void __ws_switch_workspace(struct windowserver* ws, int workspace)
+{
+    /* While fullscreen, the screen belongs to the fullscreen window. F10 is how to leave it. */
+    if(ws->_fullscreen != NULL){
+        return;
+    }
+    if(workspace == ws->workspace || workspace < 0 || workspace >= WM_MAX_WORKSPACES){
+        return;
+    }
+
+    if(ws->taskbar != NULL){
+        ws->_wm->ops->remove(ws->_wm, ws->taskbar->gfx_window);
+    }
+
+    ws->workspace = workspace;
+    ws->_wm->ops->workspace(ws->_wm, ws->workspace);
+    ws->window_changes = 1;
+
+    /* Behind the workspace's windows, as it was before it was clicked */
+    if(ws->taskbar != NULL){
+        ws->_wm->ops->add(ws->_wm, ws->taskbar->gfx_window);
+        ws->_wm->ops->push_back(ws->_wm, ws->taskbar->gfx_window);
+    }
+}
+
+/* Asks for a workspace, 0 to WM_MAX_WORKSPACES - 1, from any thread. The next frame switches to it. */
+int ws_request_workspace(struct windowserver* ws, int workspace)
+{
+    ERR_ON_NULL(ws);
+
+    if(workspace < 0 || workspace >= WM_MAX_WORKSPACES){
+        return -ERROR_INVALID_ARGUMENTS;
+    }
+    ws->workspace_wanted = workspace;
+    return ERROR_OK;
+}
+
 static int __ws_key_event(struct windowserver* ws, unsigned char key, unsigned char modifiers)
 {
     ERR_ON_NULL(ws);
@@ -306,32 +348,9 @@ static int __ws_key_event(struct windowserver* ws, unsigned char key, unsigned c
     case ALT_1:
     case ALT_2:
     case ALT_3:
-    case ALT_4:{
-            /* While fullscreen, keys belong to the fullscreen window. F10 is how to leave it. */
-            if(ws->_fullscreen != NULL){
-                break;
-            }
-
-            /* Alt+1 to Alt+4 pick a workspace. F4 used to cycle through them, but apps need F4 (#89). */
-            int workspace = key - ALT_1;
-            if(workspace == ws->workspace || workspace >= WM_MAX_WORKSPACES){
-                break;
-            }
-
-            if(ws->taskbar != NULL){
-                ws->_wm->ops->remove(ws->_wm, ws->taskbar->gfx_window);
-            }
-
-            ws->workspace = workspace;
-            ws->_wm->ops->workspace(ws->_wm, ws->workspace);
-            ws->window_changes = 1;
-            
-            /* Behind the workspace's windows, as it was before it was clicked */
-            if(ws->taskbar != NULL){
-                ws->_wm->ops->add(ws->_wm, ws->taskbar->gfx_window);
-                ws->_wm->ops->push_back(ws->_wm, ws->taskbar->gfx_window);
-            }
-        }
+    case ALT_4:
+        /* Alt+1 to Alt+4 pick a workspace. F4 used to cycle through them, but apps need F4 (#89). */
+        __ws_switch_workspace(ws, key - ALT_1);
         break;
     case ALT_F4:{
             /* What the close button does. Windows without one, the taskbar and the login and message boxes, stay. */
@@ -774,6 +793,10 @@ static bool_t __ws_pending(struct windowserver* ws)
         return true;
     }
 
+    if(ws->workspace_wanted >= 0){
+        return true;
+    }
+
     uint32_t now = timer_get_ms();
     if(ws->_fullscreen != NULL){
         return ws->_fullscreen->changed && __ws_ready(ws->_fullscreen, now);
@@ -804,6 +827,15 @@ static int ws_draw(struct windowserver* ws)
     struct kb_key key;
     while(kb_get_key(&key)){
         __ws_key_event(ws, key.key, key.modifiers);
+    }
+
+    /* A workspace asked for by another thread, like a click on the taskbar's */
+    ENTER_CRITICAL();
+    int wanted = ws->workspace_wanted;
+    ws->workspace_wanted = -1;
+    LEAVE_CRITICAL();
+    if(wanted >= 0){
+        __ws_switch_workspace(ws, wanted);
     }
 
     /* Read after the keys, since F10 can change it in this frame */

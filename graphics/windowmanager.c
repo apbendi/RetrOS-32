@@ -693,6 +693,30 @@ int wm_fullscreen_mouse_event(struct windowmanager* wm, struct window* window, i
 }
 
 /**
+ * @brief Finds the workspaces with windows on them, not counting windows like the taskbar, which is on every one
+ * @return int a bit for each workspace, 1 << workspace
+ */
+int wm_get_occupied(struct windowmanager* wm)
+{
+    int occupied = 0;
+
+    spin_lock(&wm->spinlock);
+    for(int workspace = 0; workspace < WM_MAX_WORKSPACES; workspace++){
+        /* The active workspace's saved list is stale until the next switch */
+        struct window* w = workspace == wm->workspace ? wm->windows : wm->workspaces[workspace];
+        for(; w != NULL; w = w->next){
+            if(!HAS_FLAG(w->flags, GFX_IS_IMMUATABLE)){
+                occupied |= 1 << workspace;
+                break;
+            }
+        }
+    }
+    spin_unlock(&wm->spinlock);
+
+    return occupied;
+}
+
+/**
  * @brief Copies the current workspace's windows, front to back, so they can be listed after the lock is released
  * 
  * @param wm windowmanager

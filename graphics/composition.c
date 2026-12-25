@@ -58,6 +58,31 @@ int gfx_set_background_color(color_t color)
     return ERROR_OK;
 }
 
+/* Returns ERROR_OK, or a negative error when there's no window server, e.g. in text mode */
+int gfx_get_desktop(struct gfx_desktop* desktop)
+{
+    ERR_ON_NULL(desktop);
+    if(ws == NULL || ws->_wm == NULL || ws->_wm->state != WM_INITIALIZED){
+        return -ERROR_WINDOW_NOT_FOUND;
+    }
+
+    int wanted = ws->workspace_wanted;
+    desktop->workspace = wanted >= 0 ? wanted : ws->workspace;
+    desktop->occupied = wm_get_occupied(ws->_wm);
+    desktop->background = ws->background;
+    return ERROR_OK;
+}
+
+/* Switches to a workspace, from 0, in the window server's next frame. Any thread may ask. */
+int gfx_set_workspace(int workspace)
+{
+    ERR_ON_NULL(ws);
+
+    int ret = ws_request_workspace(ws, workspace);
+    gfx_composition_wake();
+    return ret;
+}
+
 /* Asks the window server to redraw the whole screen, for a change that affects every window, like the theme (#180) */
 void gfx_composition_redraw(void)
 {
