@@ -305,7 +305,7 @@ clang --target=i386-elf -m32 -ffreestanding -nostdinc -fno-builtin -fno-omit-fra
   - **a window marked changed:** where it was drawn last (`w->drawn`) and its extent now (`gfx_window_extent`), so a moved or shrunk window leaves nothing behind. `changed` is cleared here, before drawing, and `drawn` set to the extent read here;
   - **a closed window:** `ws_remove` adds its `drawn` to `ws->_damage`;
   - **the whole screen,** when something sets `ws->window_changes`: leaving fullscreen, a workspace switch, `bg` and `th` (`gfx_composition_redraw`).
-- **The list** (`__ws_damage`) holds up to `WS_DAMAGE_MAX`, 8, rectangles. Ones that overlap or touch are merged, and a full list is merged into one. Each is composited separately (`__ws_composite`): the desktop's color, the label, then every window that overlaps it, clipped to it.
+- **The list** (`__ws_damage`) holds up to `WS_DAMAGE_MAX`, 8, rectangles. Ones that overlap or touch are merged, and a full list is merged into one. Each is composited separately (`__ws_composite`): the desktop's color, then every window that overlaps it, clipped to it.
 - **The rule this relies on:** anything that changes how a window looks must mark it changed, or ask for a whole redraw. Otherwise the change shows only when something else redraws that part of the screen, and `screencheck` reports it.
   - **Apps:** every gfx drawing syscall marks the app's window changed, and so do setting a window's title or header and moving it (`kernel_gfx_set_position`). What an app draws is shown when its frame ends (see "Whole frames").
   - **Kernel threads** that draw with `w->draw->*` must call `gfx_commit()` themselves.

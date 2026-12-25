@@ -591,8 +591,8 @@ static void __ws_copy_damage(struct windowserver* ws, struct gfx_rect* damage, i
 }
 
 /**
- * Composites rect of the screen into buffer: the desktop's color, the workspace's label, then every window that
- * overlaps it, back to front, each clipped to it (#180).
+ * Composites rect of the screen into buffer: the desktop's color, then every window that overlaps it, back to front,
+ * each clipped to it (#180).
  */
 static void __ws_composite(struct windowserver* ws, uint8_t* buffer, struct gfx_rect rect)
 {
@@ -601,9 +601,6 @@ static void __ws_composite(struct windowserver* ws, uint8_t* buffer, struct gfx_
     }
 
     vesa_set_clip(rect.x0, rect.y0, rect.x1, rect.y1);
-
-    /* The current workspace, at the bottom left above the taskbar, numbered from 1 like Alt+1 to Alt+4 */
-    vesa_printf(buffer, 8, vbe_info->height - GFX_TASKBAR_HEIGHT - 12, 0x1F, "Workspace %d", ws->workspace + 1);
 
     ws->_wm->ops->draw(ws->_wm, buffer, ws->_wm->windows);
 
