@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OgOs icon options</title>
+<link rel="icon" href="../assets/mark/app-icon-small-32.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><img src="../assets/wordmark/wordmark-ink.svg" alt="OgOs" height="28"> <span>icon options</span></h1>
+  <nav aria-label="Views">
+    <a href="#choose">Choose</a>
+    <a href="#desktop">Desktop</a>
+    <a href="#sets">Side by side</a>
+  </nav>
+  <button type="button" id="copy">Copy my picks</button>
+</header>
+
+<main>
+  <section id="view-choose" hidden>
+    <div class="bar">
+      <div class="group" id="all"><span>Use for every icon</span></div>
+      <div class="group" id="ground"><span>Show on</span></div>
+    </div>
+    <dl id="legend"></dl>
+    <div id="icons"></div>
+  </section>
+
+  <section id="view-desktop" hidden>
+    <div class="bar">
+      <div class="group" id="scenes"><span>Windows</span></div>
+      <div class="group" id="desktop-all"><span>Use for every icon</span></div>
+      <div class="group" id="rows"><span>Menu rows</span></div>
+      <div class="group" id="zoom"><span>Size</span></div>
+    </div>
+    <p class="hint">Click an icon to change it everywhere it appears. Drag a window by its title bar. Click the OgOs button to open or close the menu.</p>
+    <div id="stage"><div id="screen"><canvas id="mock" width="1024" height="768"></canvas><div id="picker" hidden></div></div></div>
+  </section>
+
+  <section id="view-sets" hidden>
+    <p class="hint">Your picks, then each set whole, at the icons' real size and doubled.</p>
+    <div id="panels"></div>
+  </section>
+</main>
+
+<dialog id="picks">
+  <h2>My picks</h2>
+  <p id="copied" role="status"></p>
+  <textarea readonly rows="18" aria-label="My picks, as text"></textarea>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<script src="art/lib.js"></script>
+<script src="art/apps.js"></script>
+<script src="art/files.js"></script>
+<script src="art/system.js"></script>
+<script src="mock/data.js"></script>
+<script src="site.js"></script>
+<script src="mock/mock.js"></script>
+</body>
+</html>

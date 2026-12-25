@@ -23,6 +23,7 @@ Open **[index.html](index.html)** in a browser to see everything at once. To lea
 | `tools/build.mjs`, `render.mjs`, `make.mjs`, `check.mjs` | Build everything, render one composition, make a one-off piece, check files against the palette and type rules |
 | `tools/os-icons.mjs` | Writes the OS's icons from the kit's assets, into `rootfs/sysutil/icons/`, or `images/` for the ones built into the kernel |
 | `tools/figures.mjs` | The guide's figures: the palette, the type, the anatomy, the do's and don'ts |
+| `icon-options/` | Five options for each of the OS's icons, and a page to compare them on. See [its README](icon-options/README.md) |
 | `fonts/jost/` | Jost, the Mission Patch typeface, with its license |
 | `.claude/skills/` | `ogos-brand-create`, `ogos-brand-review` and `ogos-brand-update` |
 
