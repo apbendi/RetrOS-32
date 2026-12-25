@@ -46,6 +46,17 @@
 #define TASKBAR_ICON_X 8
 #define TASKBAR_NAME_X 32
 #define TASKBAR_ICON_SIZE 16
+
+/* The clock's field, on the Start button's rows, and as far from the screen's right side as the button is from its left */
+#define TASKBAR_CLOCK_RIGHT TASKBAR_START_X
+/* Text wraps to the left edge within 10 px of the window's right one (#29), so this and TASKBAR_CLOCK_RIGHT keep it clear */
+#define TASKBAR_CLOCK_PADDING 9
+/* The date, 2 spaces and the time */
+#define TASKBAR_CLOCK_GAP 2
+#define TASKBAR_CLOCK_WIDTH(length) ((length)*8 + 2*TASKBAR_CLOCK_PADDING)
+/* The widest it can be, in any of the [time] formats in sysutil/default.cfg */
+#define TASKBAR_CLOCK_MAX_WIDTH TASKBAR_CLOCK_WIDTH(TIME_FORMAT_DATE_MAX + TASKBAR_CLOCK_GAP + TIME_FORMAT_TIME_MAX)
+
 /* How far down something is, to be centered in a height */
 #define TASKBAR_CENTER(height, size) (((height) - (size)) / 2)
 
@@ -172,6 +183,36 @@ static void taskbar_draw_start(struct window* w)
     w->draw->image(w, x + 1 + offset, y + TASKBAR_START_HEIGHT - 2 - start_logo.height + offset, &start_logo);
 }
 
+/**
+ * Draws the date and time, e.g. "Oct 18, 2026  2:05 PM" or "18 Oct 2026  14:05", in a sunken field like the Editor's
+ * status line's. The field is as wide as its text needs, and its right side stays where it is, so the time does too.
+ */
+static void taskbar_draw_clock(struct window* w, const struct time* time)
+{
+    char time_text[TIME_FORMAT_TIME_MAX + 1];
+    char date_text[TIME_FORMAT_DATE_MAX + 1];
+    int length = time_format_date(date_text, sizeof(date_text), time, TIME_DATE_LONG);
+    int time_offset = (length + TASKBAR_CLOCK_GAP) * 8;
+    length += TASKBAR_CLOCK_GAP + time_format_time(time_text, sizeof(time_text), time, false);
+
+    int right = w->inner_width - TASKBAR_CLOCK_RIGHT;
+    int width = TASKBAR_CLOCK_WIDTH(length), height = TASKBAR_START_HEIGHT;
+    int x = right - width, y = taskbar_bar_y() + TASKBAR_START_Y;
+
+    /* The last one may have been wider */
+    w->draw->rect(w, right - TASKBAR_CLOCK_MAX_WIDTH, y, TASKBAR_CLOCK_MAX_WIDTH, height, COLOR_FACE);
+
+    /* A shadow along the top and left, and light along the bottom and right */
+    w->draw->rect(w, x, y, width, 1, COLOR_FACE_SHADOW);
+    w->draw->rect(w, x, y, 1, height, COLOR_FACE_SHADOW);
+    w->draw->rect(w, x+1, y+height-1, width-1, 1, COLOR_FACE_LIGHT);
+    w->draw->rect(w, right-1, y+1, 1, height-1, COLOR_FACE_LIGHT);
+
+    int text_x = x + TASKBAR_CLOCK_PADDING, text_y = y + TASKBAR_CENTER(height, 8);
+    w->draw->text(w, text_x, text_y, date_text, COLOR_INK);
+    w->draw->text(w, text_x + time_offset, text_y, time_text, COLOR_INK);
+}
+
 static void taskbar_open_menu(struct window* w)
 {
     int x = TASKBAR_MENU_X, y = taskbar_menu_y();
@@ -248,10 +289,6 @@ static void __kthread_entry taskbar(void)
     w->ops->move(w, 0, vbe_info->height - w->height);
     struct time time;
     struct gfx_event event;
-    /* The longest the clock text can be, in any of the [time] formats in sysutil/default.cfg */
-    int timedate_length = TIME_FORMAT_TIME_MAX + 1 + TIME_FORMAT_DATE_MAX;
-    /* Text wraps to the left edge within 10 px of the right one, so keep the clock's last character out of there */
-    int timedate_x = w->inner_width - (timedate_length*8) - 8;
 
     /* The bar, with an Ink line and a light one along its top */
     int bar_y = taskbar_bar_y();
@@ -260,10 +297,6 @@ static void __kthread_entry taskbar(void)
     w->draw->rect(w, 0, bar_y+1, vbe_info->width, 1, COLOR_FACE_LIGHT);
 
     taskbar_draw_start(w);
-
-    /* The network's icon and the clock are centered on the Start button's rows */
-    int start_y = bar_y + TASKBAR_START_Y;
-    w->draw->image(w, timedate_x - 20, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, TASKBAR_ICON_SIZE), icon_get("wlan_16"));
 
     /* Minute of the last clock redraw, -1 to draw right away */
     int last_minute = -1;
@@ -286,15 +319,7 @@ static void __kthread_entry taskbar(void)
         get_current_time(&time);
         if(time.minute != last_minute){
             last_minute = time.minute;
-
-            /* e.g. "2:05 PM Oct 18, 2026", or "14:05 18 Oct 2026" */
-            char time_text[TIME_FORMAT_TIME_MAX + 1];
-            char date_text[TIME_FORMAT_DATE_MAX + 1];
-            time_format_time(time_text, sizeof(time_text), &time, false);
-            time_format_date(date_text, sizeof(date_text), &time, TIME_DATE_LONG);
-
-            w->draw->rect(w, timedate_x, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8), timedate_length*8, 10, COLOR_FACE);
-            w->draw->textf(w, timedate_x, start_y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8), COLOR_INK, "%s %s", time_text, date_text);
+            taskbar_draw_clock(w, &time);
             changed = true;
         }
 
