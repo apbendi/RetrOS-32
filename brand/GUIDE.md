@@ -75,6 +75,7 @@ The mark and the name together. Each lockup sits on one pixel grid: the monitor,
 | **Sunrise screen** ([svg](assets/lockup/sunrise-screen.svg)) | The hero lockup: a tall monitor whose whole screen is the sunrise, with the name once on the chin in OgOs Label. Splash screens, covers, stickers. |
 | **Widescreen** ([svg](assets/lockup/widescreen.svg)) | Wide, short spaces like banners. The monitor stretches so the name fits on the screen. This is the one place the screen carries the name, and then nothing else says it. |
 | **Desktop icon** ([svg](assets/lockup/desktop-icon.svg)) | The computer labeled as a desktop labels it, in OgOs System. Only on Desktop Blue, and with no pointer or selection box. |
+| **Start button** ([svg](assets/lockup/start-button.svg)) | The sun beside the wordmark, one pixel to a pixel: the face of the OS's Start button. The one lockup without the monitor, because the screen it's on is the monitor. See "In the OS itself". |
 
 **The name appears once.** No lockup puts it on the screen and below it as well.
 
@@ -175,7 +176,7 @@ The accent, given room, becomes the sun. It's the identity's one big gesture.
 - **One per piece.** It's the focal point. Two would compete.
 - **On patches** it becomes a planet or sun at the lower left, drawn smooth: a planet with an orange rim (the monitor patch), or an orange sun over a planet's limb (the round patch).
 
-The sun appears on the sunrise screen, the desktop icon, the desk set, both patches, the wallpaper and the social card. `sun()` draws it in any box.
+The sun appears on the sunrise screen, the desktop icon, the desk set, both patches, the wallpaper, the social card and the OS's Start button. `sun()` draws it in any box.
 
 ## Playing with the shape
 
@@ -310,8 +311,8 @@ The OS draws in 256 colors, each an entry in a palette it loads itself. The bran
 | Ink | `#0F1B2D` | 249 | `#101C2D` | `COLOR_INK` | Text and outlines, the shutdown screen |
 | Case Cream | `#EFEADB` | 250 | `#EFEBDB` | `COLOR_CASE_CREAM`, `COLOR_FACE` | Window frames, the taskbar, menus, buttons; the Terminal's text |
 | Paper | `#F4F1E8` | 251 | `#F7F3E7` | `COLOR_PAPER` | What a window shows: the Editor's text, Finder's files, the Clock's face |
-| Sunrise Orange | `#FF6B2C` | 252 | `#FF692D` | `COLOR_SUNRISE_ORANGE` | The shutdown screen's text |
-| Signal Red | `#E0452B` | 253 | `#DF452D` | `COLOR_SIGNAL_RED` | One small thing at a time: the Clock's second hand, a calculator's C, the panic screen's heading |
+| Sunrise Orange | `#FF6B2C` | 252 | `#FF692D` | `COLOR_SUNRISE_ORANGE` | The shutdown screen's text; the sun, in images |
+| Signal Red | `#E0452B` | 253 | `#DF452D` | `COLOR_SIGNAL_RED` | One small thing at a time: the Clock's second hand, a calculator's C, the panic screen's heading; the sun, in images |
 | Screen | `#12243A` | 254 | `#102439` | `COLOR_SCREEN` | The Terminal's background |
 | Sky | `#8EC3EE` | 245 | `#8EC2EF` | `COLOR_SKY`, `COLOR_SELECTION` | Behind selected text and files |
 | Steel | `#9DB0C6` | 243 | `#9EAEC6` | `COLOR_STEEL` | The monitor's foot, in images |
@@ -319,6 +320,7 @@ The OS draws in 256 colors, each an entry in a palette it loads itself. The bran
 | Cream, a step darker | `#E2D7BC` | 246 | `#E3D7BA` | `COLOR_FACE_TRACK` | A scroll bar's track, a calculator's operator keys |
 | Cream, darker still | `#B3A482` | 247 | `#B2A682` | `COLOR_FACE_SHADOW` | Shadows and quiet lines on cream |
 
+- **The Start button** is a raised Case Cream button with the `start-button` lockup on its face. The sun rises from the face's bottom left corner, against its edges, and is nearly as tall as the face. The name is in ink. While the menu is open the button is pressed in, and the lockup moves a pixel down and right with the face. The button itself stays cream: the orange and red are the sun's. It's a working button, so "Do and don't"'s rule against framing the name in a box doesn't apply to it.
 - **Quiet text on cream,** like an inactive window's title, is entry 163, `COLOR_FACE_TEXT_QUIET`. It's a warm gray from the standard palette, `#716951`, not one of the brand's.
 - **Signal Red on Desktop Blue** is as hard to read here as anywhere. The panic screen's heading sits on a Case Cream band for that reason.
 - **Exceptions, on purpose:** the Editor's code colors and error messages, and System Information's green usage bars, use the standard palette.

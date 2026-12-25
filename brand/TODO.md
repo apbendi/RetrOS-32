@@ -13,13 +13,13 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ### 1. The OS's icons aren't the brand's
 
-**Problem:** apart from the About window's logo, the icons are still RetrOS's, and the kit has nothing to replace them with.
+**Problem:** apart from the About window's logo and the Start button's, the icons are still RetrOS's, and the kit has nothing to replace them with.
 - **On the disk:** `rootfs/sysutil/icons/`, with the menus', Finder's and the Editor's icons.
 - **In the kernel:** `images/`, with the message boxes' icons, the computer on the login window and the mouse cursor.
 
 **To do:**
 - **Draw them** in the kit, in the colors in the guide's "In the OS itself", at the sizes the OS uses: mostly 16 × 16 and 32 × 32.
-- **Write them** with `tools/os-icons.mjs`. It writes only to `rootfs/sysutil/icons/` so far, so the kernel's need a second folder.
+- **Write them** with `tools/os-icons.mjs`. The kernel's take `out: 'images'`.
 
 **Done when:** a QEMU screenshot (the `run-in-qemu` skill) shows them in the menus, Finder, the Editor and the message boxes.
 
@@ -41,11 +41,9 @@ What the kit still needs before it can carry the whole rebrand, inside the OS as
 
 ### 3. How much of the interface the kit covers
 
-**Problem:** the OS's window frames, taskbar, menus and buttons use the brand's colors, and the guide lists which goes where. It says nothing else about the interface: shapes, spacing, icons or a mark for the Start button.
+**Problem:** the OS's window frames, taskbar, menus and buttons use the brand's colors, and the guide lists which goes where. It also describes the Start button. It says nothing else about the interface: shapes, spacing or icons.
 
 **Decision:** whether the kit covers the interface, or a separate design system does. Either way, say so in the guide's "Outside the kit".
-
-**To do, at the least:** give the Start button's mark in the guide.
 
 ### 4. The OS has no wallpaper
 

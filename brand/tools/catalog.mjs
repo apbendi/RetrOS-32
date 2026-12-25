@@ -142,7 +142,7 @@ export const CATALOG = [
     use: 'The sun beside the name, at the smallest size of both: the face of the OS\'s Start button. 77 x 21 pixels; set it against the button\'s bottom and left edges.',
     svg: () => B.svgDoc(77, 21, B.sun({ x: 0, y: 0, w: 33, h: 21, px: 1, r: 19, cx: 14 })
       + B.pixelText('OgOs', { x: 39, y: 5, px: 1, fill: P.ink }).svg, { crisp: true, title: 'OgOs' }),
-    png: { scales: [4, 8, 16] },
+    png: { scales: [4, 8, 16] }, ground: P.cream,
   },
 
   /* ----------------------------------------------------------- the sun */

@@ -279,6 +279,22 @@
       ]
     },
     {
+      "id": "start-button",
+      "section": "lockup",
+      "title": "Start button",
+      "use": "The sun beside the name, at the smallest size of both: the face of the OS's Start button. 77 x 21 pixels; set it against the button's bottom and left edges.",
+      "svg": "assets/lockup/start-button.svg",
+      "size": [
+        77,
+        21
+      ],
+      "png": [
+        "assets/lockup/start-button@4x.png",
+        "assets/lockup/start-button@8x.png",
+        "assets/lockup/start-button@16x.png"
+      ]
+    },
+    {
       "id": "sun-corner",
       "section": "sun",
       "title": "Sun, corner",
