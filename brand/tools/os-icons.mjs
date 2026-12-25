@@ -1,7 +1,8 @@
 /*
  * Writes the OS's icons from the kit's assets, as the 8-bit BMPs in the OS's
  * own palette that it reads, into rootfs/sysutil/icons/ at the repository's
- * root. Build the OS afterwards to put them on its disk.
+ * root, or images/ for the ones built into the kernel. Build the OS afterwards
+ * to put them on its disk.
  *
  *   node tools/os-icons.mjs          # every icon below
  *   node tools/os-icons.mjs logo     # only these
@@ -29,6 +30,7 @@ const OUT = 'rootfs/sysutil/icons';
 
 const ICONS = [
   { name: 'logo', asset: 'sunrise-screen', scale: 2 }, // the About window's
+  { name: 'start_logo', asset: 'start-button', scale: 1, out: 'images' }, // the Start button's, shown with no disk too
 ];
 
 // How far off a channel may be before it's marked: a step of the hardware's 6 bits is 4.
@@ -90,7 +92,7 @@ try {
     const svg = CATALOG.find((e) => e.id === icon.asset).svg();
     const { w, h } = docSize(svg);
     const image = decodePng(await raster.png(svg, w * icon.scale, h * icon.scale));
-    const input = path.join(tmp, `${icon.name}.bmp`), file = `${OUT}/${icon.name}.bmp`;
+    const input = path.join(tmp, `${icon.name}.bmp`), file = `${icon.out || OUT}/${icon.name}.bmp`;
     fs.writeFileSync(input, bmp32(image));
     execFileSync(bmptool, ['import', input, path.join(REPO, file)], { stdio: 'inherit' });
     console.log(`${file}: ${icon.asset} at ${icon.scale}x, ${image.w} x ${image.h}`);

@@ -24,14 +24,15 @@
 #include <kthreads.h>
 #include <gfx/composition.h>
 #include <gfx/icons.h>
+#include <images.h>
 #include <scheduler.h>
 #include <msgbox.h>
 #include <lib/bevel.h>
 
-/* The Start button, its icon included, as it's drawn. It also takes clicks from there to the screen's corner. */
+/* The Start button, as it's drawn. It also takes clicks from there to the screen's corner. */
 #define TASKBAR_START_X 4
 #define TASKBAR_START_Y 5
-#define TASKBAR_START_WIDTH 120
+#define TASKBAR_START_WIDTH 88
 #define TASKBAR_START_HEIGHT 24
 
 #define TASKBAR_MENU_X TASKBAR_START_X
@@ -41,7 +42,7 @@
 /* The space a divider takes above its item */
 #define TASKBAR_DIVIDER_HEIGHT 6
 
-/* In the Start button and the menu's items, how far the icon and the name are from the left */
+/* In the menu's items, how far the icon and the name are from the left */
 #define TASKBAR_ICON_X 8
 #define TASKBAR_NAME_X 32
 #define TASKBAR_ICON_SIZE 16
@@ -157,8 +158,9 @@ static void taskbar_fill(void* context, int x, int y, int width, int height, uns
 }
 
 /**
- * Draws the Start button, with its icon and name on its face. While the menu is open it's pressed in, with its face a
- * pixel down and right.
+ * Draws the Start button: the sun, rising from its face's bottom left corner, and the name. They're one image, built
+ * into the kernel so the button has its name with no disk. While the menu is open it's pressed in, with its face a pixel
+ * down and right.
  */
 static void taskbar_draw_start(struct window* w)
 {
@@ -166,8 +168,8 @@ static void taskbar_draw_start(struct window* w)
     int offset = taskbar_menu_open ? 1 : 0;
 
     bevel_paint(&taskbar_fill, w, x, y, TASKBAR_START_WIDTH, TASKBAR_START_HEIGHT, taskbar_menu_open);
-    w->draw->text(w, x + TASKBAR_NAME_X + offset, y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, 8) + offset, "Start", COLOR_INK);
-    w->draw->image(w, x + TASKBAR_ICON_X + offset, y + TASKBAR_CENTER(TASKBAR_START_HEIGHT, TASKBAR_ICON_SIZE) + offset, icon_get("menu_16"));
+    /* The face starts inside the light edge, and ends above the Ink and the shadow */
+    w->draw->image(w, x + 1 + offset, y + TASKBAR_START_HEIGHT - 2 - start_logo.height + offset, &start_logo);
 }
 
 static void taskbar_open_menu(struct window* w)
